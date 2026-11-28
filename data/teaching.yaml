@@ -21,6 +21,12 @@ ru:
       image: teaching/mondrian.jpg
       alt: Пит Мондриан — Broadway Boogie Woogie
       credit: Пит Мондриан · Broadway Boogie Woogie, 1942–43
+    - title: Введение в компьютерное зрение. Обработка изображений
+      description: Изображение как массив, цветовая коррекция, маски, исследование данных, фильтры и геометрические преобразования.
+      url: /presentations/image-processing/
+      image: teaching/prokudin-gorsky.jpg
+      alt: Сергей Прокудин-Горский — три девушки
+      credit: Сергей Прокудин-Горский · Три девушки, 1909
   course:
     title: Обработка естественного языка — NLP
     description: "Курс ШАД: лекции, семинары и задания по обработке естественного языка."
@@ -58,6 +64,12 @@ en:
       image: teaching/mondrian.jpg
       alt: Piet Mondrian — Broadway Boogie Woogie
       credit: Piet Mondrian · Broadway Boogie Woogie, 1942–43
+    - title: Introduction to Computer Vision. Image Processing
+      description: Images as arrays, color correction, masks, data exploration, filters, and geometric transformations.
+      url: /presentations/image-processing/
+      image: teaching/prokudin-gorsky.jpg
+      alt: Sergei Prokudin-Gorskii — three girls
+      credit: Sergei Prokudin-Gorskii · Three Girls, 1909
   course:
     title: Natural Language Processing
     description: The YSDA course with lectures, seminars, and assignments on natural language processing.

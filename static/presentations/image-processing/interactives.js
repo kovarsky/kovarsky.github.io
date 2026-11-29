@@ -27,6 +27,8 @@ function init(root){
  if(scene==='prokudin')c.height=640;
  if(scene==='museum')c.height=540;
  if(scene==='neighbors')c.height=210;
+ if(scene==='augmentation')c.height=365;
+ if(scene==='gaussian')c.height=700;
  if(scene==='convolution')c.height=510;
  let state={},regions=[],draw=()=>{};
  function clear(){g.fillStyle=paper;g.fillRect(0,0,c.width,c.height);regions=[];g.textBaseline='alphabetic';}
@@ -98,7 +100,17 @@ function init(root){
   range('step','3 × 3',0,24,12);let a=Array.from({length:49},(_,i)=>((i*7+Math.floor(i/7)*13)%45)+10);a[24]=200;
   draw=()=>{clear();let x=state.step%5,y=Math.floor(state.step/5),outa=Array(25).fill(null),sum=0,terms=[];for(let p=0;p<=state.step;p++){let sx=p%5,sy=Math.floor(p/5),v=0;for(let j=0;j<3;j++)for(let i=0;i<3;i++)v+=a[(sy+j)*7+sx+i];outa[p]=v/9;}for(let j=0;j<3;j++)for(let i=0;i<3;i++){let v=a[(y+j)*7+x+i];sum+=v;terms.push(v);}grid(a,7,7,5,5,40,{x,y,w:3,h:3});grid(outa,5,5,455,25,45,{x,y,w:1,h:1});text('⅑',385,180,48,teal,'center');text(`${terms.slice(0,3).join(' + ')} +`,30,312,24);text(`${terms.slice(3,6).join(' + ')} +`,30,340,24);text(`${terms.slice(6).join(' + ')} = ${sum}`,30,368,24);text(`${sum} / 9 = ${(sum/9).toFixed(2)}`,440,340,29,teal);let avg=map(cat,(v,i)=>{let k=i%3,p=Math.floor(i/3),x=p%cat.w,y=Math.floor(p/cat.w),sum=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)sum+=cat.a[(Math.max(0,Math.min(cat.h-1,y+dy))*cat.w+Math.max(0,Math.min(cat.w-1,x+dx)))*3+k];return sum/9;});img(cat,85,390,250,80,'img');img(avg,430,390,250,80,'result');out.textContent=`(${x+1}, ${y+1})`;};
  }else if(scene==='gaussian'){
-  range('sigma','sigma',0,12,3,.5);draw=()=>{clear();let blurred=gaussian(cat,state.sigma);img(cat,0,0,365,340,'img');img(blurred,395,0,365,340,'blurred');let n=17,size=11;for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=state.sigma?Math.exp(-((x-8)**2+(y-8)**2)/(2*state.sigma**2)):(x===8&&y===8?1:0);g.fillStyle=`rgb(${Math.round(247-v*240)},${Math.round(249-v*125)},${Math.round(245-v*110)})`;g.fillRect(285+x*size,395+y*size,size-1,size-1);}out.textContent=`sigma = ${state.sigma}`;};
+  range('sigma','sigma',0,12,3,.5);
+  draw=()=>{clear();const sigma=state.sigma,blurred=gaussian(cat,sigma),radius=Math.ceil(3*sigma),n=2*radius+1;
+   img(cat,0,0,365,245,'img');img(blurred,395,0,365,245,'blurred');
+   const one=Array.from({length:n},(_,i)=>sigma?Math.exp(-((i-radius)**2)/(2*sigma*sigma)):1),sum=one.reduce((a,b)=>a+b);one.forEach((v,i)=>one[i]=v/sum);
+   const kernel=one.flatMap(y=>one.map(x=>x*y)),shown=Math.min(5,n),offset=(n-shown)/2,cell=82;
+   text(n>5?'Центральная часть ядра 5 × 5':'Ядро '+n+' × '+n,245,330,25,teal,'center');
+   for(let y=0;y<shown;y++)for(let x=0;x<shown;x++){const v=kernel[(y+offset)*n+x+offset],xx=40+x*cell,yy=350+y*54;g.fillStyle='#dceceb';g.fillRect(xx,yy,cell-3,51);text(v.toFixed(4),xx+cell/2,yy+34,21,ink,'center');}
+   const scale=220/n,max=Math.max(...kernel);kernel.forEach((v,i)=>{g.fillStyle=`rgba(8,126,136,${.08+.92*v/max})`;g.fillRect(505+(i%n)*scale,350+Math.floor(i/n)*scale,scale,scale);});
+   text('Полное ядро '+n+' × '+n,615,610,23,teal,'center');text('Сумма всех весов = 1',245,660,26,teal,'center');
+   root.kernel={size:n,values:kernel};root.result=blurred;out.textContent=`sigma = ${sigma} · размер ядра ${n} × ${n}`;
+  };
  }else if(scene==='background'){
   range('sigma','sigma',1,35,15);let s=source('shadow');draw=()=>{clear();let b=gaussian(s,state.sigma),d=map(s,(v,i)=>v-b.a[i]),view=map(d,v=>v+128);img(s,0,0,240,170,'I');img(b,260,0,240,170,'B̂');img(view,520,0,240,170,'D̂');let y=75;[s,b,d].forEach((s,k)=>{g.strokeStyle=[ink,orange,teal][k];g.lineWidth=2;g.beginPath();for(let x=0;x<s.w;x++){let v=s.a[y*s.w+x];let px=35+x/s.w*690,py=530-v*.95;if(x===0)g.moveTo(px,py);else g.lineTo(px,py);}g.stroke();});line(30,530,735,530,muted,1);text('I',35,260,25,ink);text('B̂',100,260,25,orange);text('D̂',165,260,25,teal);out.textContent=`sigma = ${state.sigma}`;};
  }else if(scene==='retina'){
@@ -147,7 +159,6 @@ function init(root){
     const cv=toCanvas(source('cat'));
     for(let i=0;i<3;i++){g.save();g.beginPath();g.rect(i*253,25,245,270);g.clip();g.translate(123+i*253,160);if(i===1)g.rotate(state.angle*Math.PI/180);if(i===2)g.scale(-1,1);g.drawImage(cv,-110,-83,220,166);g.restore();text(['Исходное','Поворот','Отражение'][i],123+i*253,323,22,muted,'center');}
    }
-   text('6',160,485,70,ink);g.save();g.translate(590,458);g.rotate(Math.PI);text('6',0,0,70,orange);g.restore();text('180°',380,480,26,teal,'center');
    out.textContent=state.mode;
   };
  }else if(scene==='toolkit'){

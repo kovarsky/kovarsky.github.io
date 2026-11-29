@@ -304,3 +304,10 @@ footer p{margin:0 0 3px!important}footer:empty{border:0}
 .prokudin-gallery{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
 .prokudin-gallery img{grid-column:1/-1}
 .prokudin-gallery figcaption{margin:0;text-align:center}
+.median-window-example{display:grid;grid-template-columns:185px minmax(0,1fr);gap:20px;align-items:center;margin:16px 0}
+.median-window-example p{font-size:22px;margin:5px 0!important}
+.median-window-example table{margin:6px 0;font-size:24px;text-align:center}
+.median-window-example td{padding:8px;background:#edf1ee;border:2px solid var(--paper);text-align:center}
+.median-window-example td.impulse{background:#f3e8e2;color:var(--orange);font-weight:650}
+.slide16 .copy{font-size:23px;line-height:1.25}
+.slide16 pre{font-size:19px;line-height:1.25;padding:12px 15px;margin:14px 0}

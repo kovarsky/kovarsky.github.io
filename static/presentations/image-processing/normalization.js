@@ -102,7 +102,7 @@ function init(root){
   const setView=view=>{state.view=view;draw();};
   if(scene!=='norm-rgb')for(const [key,label] of [['examples','Примеры'],['interactive','Нормализация изображений']]){const b=document.createElement('button');b.textContent=label;b.addEventListener('click',()=>setView(key));b.dataset.view=key;tabs.append(b);}
   select('mode',[['manual','Ручное линейное преобразование'],['auto','Среднее и стандартное отклонение'],['rgb','Нормализация RGB-каналов']],scene==='norm-linear'?'manual':scene==='norm-standard'?'auto':'rgb');
-  select('reference',[['normCool','Эталон: холодный'],['normNeutral','Эталон: исходный'],['normWarm','Эталон: тёплый']],'normCool');
+  select('reference',[...(scene==='norm-rgb'?[['normOtherCat','Эталон: другой кот']]:[]),['normCool','Эталон: холодный'],['normNeutral','Эталон: исходный'],['normWarm','Эталон: тёплый']],scene==='norm-rgb'?'normOtherCat':'normCool');
   const la=range('a','a',0,3,1,.05),lb=range('b','b',-150,150,0),lm=range('mean','μ target',0,255,120),ls=range('std','σ target',0,120,30);
   const match=button('Привести к эталону',()=>{
    const src=state.mode==='rgb'?source('normWarm'):base,ref=state.mode==='rgb'?source(state.reference):gray(source(state.reference));
@@ -152,13 +152,14 @@ function init(root){
    group.forEach((s,i)=>{const x=10+i*180;image(s,x,35,168,110);labels(s,x+84,169,false,18);image(each[i],x,225,168,110);labels(each[i],x+84,360,false,18);});
    text('Одна коррекция для всех четырёх изображений',1130,22,23,teal);
    together.forEach((s,i)=>{const x=780+i*180;image(s,x,35,165,100);labels(s,x+82,159,false,18);});
-   const groups=[group,target,together],cols=[orange,muted,teal],names=['Исходная группа','Целевая группа','После общей коррекции'];
+   const groups=[group,target,together];
    const means=groups.map(xs=>xs.map(s=>stats(s).mean[0]));
-   const histograms=means.map(a=>{const bins=Array(16).fill(0);a.forEach(v=>bins[Math.min(15,Math.floor(v/16))]+=.25);return bins});const top=Math.max(...histograms.flat());
-   text('Распределение средней яркости фотографий',1130,205,22,muted);
-   histograms.forEach((a,k)=>{g.fillStyle=cols[k];a.forEach((v,i)=>{const x=800+i*660/16+k*13,y=350-v/top*110;g.fillRect(x,y,11,v/top*110);});});
-   line(800,350,1460,350);line(800,240,800,350);text(number(top*100,0)+'%',798,230,17,muted);[0,128,255].forEach(v=>text(v,800+v/255*660,376,18,muted));
-   names.forEach((name,i)=>text(name,855+i*230,415,18,cols[i]));
+   text('Средняя яркость каждой фотографии · шкала 0–255',1130,220,23,ink);
+   text('до → после общей коррекции',1130,254,22,muted);
+   group.forEach((s,i)=>{const x=862+i*180;text('Фото '+(i+1),x,293,20,muted);text(number(means[0][i])+' → '+number(means[2][i]),x,329,23,teal);});
+   text('Различия в яркости между фотографиями остаются.',1130,378,23,ink);
+   text('Цель для группы: μ = '+number(targetStats.mean[0])+'; σ = '+number(targetStats.std[0]),1130,413,22,muted);
+   text('Свои коэффициенты: яркость фотографий сближается.',360,413,23,ink);
    text('Учебные группы: четыре варианта одной фотографии; все изображения имеют одинаковый размер.',750,453,21,muted);
    root.result={group,target,each,together,groupStats,targetStats,means};
   };

@@ -747,7 +747,7 @@ target_std = reference.std(axis=(0, 1))
 result = result * target_std + target_mean
 </code></pre>
 </div><div class="visual"><div class="demo " data-scene="norm-rgb"><canvas width="760" height="470" aria-label="Нормализация цветовых каналов"></canvas><div class="lab-controls"></div><output></output></div></div></div>
-<footer><a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea · scikit-image · CC0</a> · Учебные варианты фотографии, обработанные программно.</footer>
+<footer><a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea · scikit-image · CC0</a> · <a href="https://commons.wikimedia.org/wiki/File:Tabby_face.jpg">Эталон: Tabby face · Tesls</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Размер эталона уменьшен.</footer>
 </section>
 <section id="s31" class="slide level2 norm-dataset">
 <h2>Что именно мы хотим нормализовать?</h2>
@@ -938,16 +938,25 @@ result = cv2.filter2D(img, -1, kernel)
 <h2>Гауссов фильтр</h2>
 <div class="part">Часть VII. Локальные операции</div>
 <div class="composition"><div class="copy"><p>В гауссовом фильтре близкие пиксели имеют больший вес, чем далёкие.</p>
-<pre><code class="language-python">blurred = cv2.GaussianBlur(
-    img, (0, 0), sigmaX=3
+<p><strong>Ядро свёртки — матрица весов; сумма всех весов равна 1.</strong></p>
+<pre><code class="language-python">sigma = 3
+radius = int(np.ceil(3 * sigma))
+size = 2 * radius + 1
+k = cv2.getGaussianKernel(size, sigma)
+kernel = k @ k.T
+
+blurred = cv2.filter2D(
+    img, -1, kernel,
+    borderType=cv2.BORDER_REPLICATE
 )
 </code></pre>
-<p>Параметр sigma определяет пространственный масштаб размытия.</p>
-<ul>
-<li>Маленькая sigma — подавляются преимущественно мелкие детали.</li>
-<li>Большая sigma — сглаживаются и более крупные структуры.</li>
-</ul>
-<p>Размытие уменьшает часть шумов, но может уничтожать полезные детали.</p>
+<p>То же гауссово ядро задаётся в OpenCV:</p>
+<pre><code class="language-python">blurred = cv2.GaussianBlur(
+    img, (size, size), sigmaX=sigma,
+    borderType=cv2.BORDER_REPLICATE
+)
+</code></pre>
+<p>Чем больше sigma, тем шире распределены веса. При sigma = 0 в демонстрации показывается исходное изображение.</p>
 </div><div class="visual"><div class="demo " data-scene="gaussian"><canvas width="760" height="470" aria-label="Изменение sigma"></canvas><div class="lab-controls"></div><output></output></div></div></div>
 <footer><a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea · scikit-image · CC0</a></footer>
 </section>
@@ -956,7 +965,31 @@ result = cv2.filter2D(img, -1, kernel)
 <div class="part">Часть VII. Локальные операции</div>
 <div class="composition"><div class="copy"><p>Отдельные аномальные пиксели могут сильно влиять на среднее значение окрестности.</p>
 <p>Вместо среднего можно вычислять медиану — центральное значение в отсортированном наборе чисел.</p>
-<p>10, 10, 11, 11, <strong>12</strong>, 12, 12, 13, 255 → 12</p>
+<div class="median-window-example">
+<div><p>Окно 3 × 3</p>
+<table class="caption-top">
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>11</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td class="impulse">255</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>12</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div><p>Сортируем значения окна</p><p>10, 10, 11, 11, <strong>12</strong>, 12, 12, 13, 255</p><p>Центральный пиксель: <strong>255 → 12</strong></p></div>
+</div>
+
 <pre><code class="language-python">clean = cv2.medianBlur(noisy, 3)
 </code></pre>
 <p>Медианный фильтр особенно полезен для удаления шума «соль и перец» — случайных чёрных и белых пикселей.</p>

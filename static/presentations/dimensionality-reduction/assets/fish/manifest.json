@@ -1,0 +1,22 @@
+{
+  "source": {
+    "author": "BlueMesh (https://sketchfab.com/VapTor)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77",
+    "title": "Bream Fish ( Dorade Royale)"
+  },
+  "sha256": "eada3ccfc7bace32ac223b71b9251e4184b799600e479e4764c26a311702ddf1",
+  "blend_sha256": "dbfc2b1fab97f0a57f2e814c00a6a02ab12aa848fb9495587ae55a0434f769bb",
+  "vertices": 1988,
+  "triangles": 3707,
+  "pose": "original Blender rest geometry; no animation",
+  "source_vertex_match_max_error": {
+    "Circle": 9.459617973698805e-06,
+    "Circle.001": 1.5760632937834171e-06,
+    "Plane": 6.502743145085589e-06,
+    "Plane.001": 6.5021127956722264e-06
+  },
+  "transform": "centered, rotated, uniformly scaled",
+  "scale": 0.7300825645656783,
+  "pca_variance_ratio": 0.9935112191411634
+}

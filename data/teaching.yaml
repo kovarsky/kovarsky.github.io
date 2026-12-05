@@ -27,6 +27,12 @@ ru:
       image: teaching/warhol-marilyn.jpg
       alt: Энди Уорхол — Marilyn Monroe
       credit: Энди Уорхол · Marilyn Monroe, 1967
+    - title: Методы понижения размерности
+      description: Линейные проекции и PCA, распознавание цифр, подавление шума, многообразия, Isomap, t-SNE и UMAP.
+      url: /presentations/dimensionality-reduction/
+      image: teaching/escher-reptiles.webp
+      alt: Мауриц Корнелис Эшер — «Рептилии»
+      credit: Мауриц Корнелис Эшер · «Рептилии», 1943
   course:
     title: Обработка естественного языка — NLP
     description: "Курс ШАД: лекции, семинары и задания по обработке естественного языка."
@@ -70,6 +76,12 @@ en:
       image: teaching/warhol-marilyn.jpg
       alt: Andy Warhol — Marilyn Monroe
       credit: Andy Warhol · Marilyn Monroe, 1967
+    - title: Dimensionality Reduction
+      description: Linear projections and PCA, digit recognition, denoising, manifolds, Isomap, t-SNE, and UMAP.
+      url: /presentations/dimensionality-reduction/
+      image: teaching/escher-reptiles.webp
+      alt: M. C. Escher — Reptiles
+      credit: M. C. Escher · Reptiles, 1943
   course:
     title: Natural Language Processing
     description: The YSDA course with lectures, seminars, and assignments on natural language processing.

@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<script src="lecture_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lecture_files/libs/quarto-html/tabby.min.js"></script>
+<script src="lecture_files/libs/quarto-html/popper.min.js"></script>
+<script src="lecture_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="lecture_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lecture_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="lecture_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>Методы понижения размерности</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="lecture_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="lecture_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="lecture_files/libs/revealjs/dist/theme/quarto-0427d8d92a431aa6a6430e53ec02a470.css">
+  <link rel="stylesheet" href="styles.css">
+  <link href="lecture_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="lecture_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="lecture_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="lecture_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="s01" class="slide level2 slide01 cover">
+<h2>Методы понижения размерности</h2>
+<div class="part"></div>
+<div class="composition"><div class="copy"><p>Как представить данные меньшим числом координат?</p></div><div class="visual"><figure class="cover-art"><img src="assets/escher-reptiles.webp" alt="Рептилии Эшера выходят из плоского рисунка, обходят предметы на столе и возвращаются в рисунок"><figcaption>Мауриц Корнелис Эшер<br><em>Рептилии</em>, 1943</figcaption></figure></div></div>
+<footer>Литография. © The M.C. Escher Company — Baarn — Holland.<br><a href="https://www.escherinhetpaleis.nl/en/about-escher/masterpieces/reptiles">М. К. Эшер · «Рептилии», 1943 · Escher in The Palace</a></footer>
+</section>
+<section id="s101" class="slide level2 slide101">
+<h2>План занятия</h2>
+<div class="part"></div>
+<div class="composition"><div class="copy"><ol class="agenda"><li><strong>Зачем понижать размерность</strong><span>Структура данных, сжатие и поиск соседей.</span></li><li><strong>Линейные проекции и PCA</strong><span>Новые оси, разброс и ошибка восстановления.</span></li><li><strong>Применение PCA</strong><span>Sklearn, распознавание цифр и подавление шума.</span></li><li><strong>Нелинейные методы и выбор представления</strong><span>Искривлённая геометрия, Isomap, t-SNE и UMAP.</span></li></ol></div><div class="visual"></div></div>
+<footer>90 минут, включая вопросы и обсуждение.</footer>
+</section>
+<section id="s1001" class="slide level2 section-divider">
+<h2>Часть I. Зачем понижать размерность</h2>
+<div class="part"></div>
+<div class="composition"><div class="copy"></div><div class="visual"></div></div>
+<footer></footer>
+</section>
+<section id="s102" class="slide level2 slide102">
+<h2>Зачем понижать размерность</h2>
+<div class="part">Часть I. Зачем понижать размерность</div>
+<div class="composition"><div class="copy"><div class="motivation-lines"><div><strong>Визуализация данных.</strong><p>Представление многомерных объектов на плоскости или в трёхмерном пространстве для обнаружения кластеров, закономерностей и аномалий.</p></div><div><strong>Сжатие данных.</strong><p>Устранение избыточности признаков с сохранением существенной информации.</p></div><div><strong>Ускорение вычислений.</strong><p>Сокращение затрат памяти и времени на обучение моделей, поиск и обработку данных.</p></div><div><strong>Удаление шума.</strong><p>Отделение значимых закономерностей.</p></div><div><strong>Борьба с проклятием размерности.</strong><p>Уменьшение разреженности пространства и повышение эффективности методов, основанных на расстояниях.</p></div></div></div><div class="visual"></div></div>
+<footer>Сжатие требует вычислений. Эффект проверяем на конкретной задаче.</footer>
+</section>
+<section id="s02" class="slide level2 slide02">
+<h2>Пример из лекции про кластеризацию</h2>
+<div class="part">Часть I. Зачем понижать размерность</div>
+<div class="composition"><div class="copy"><p>На прошлой лекции мы смотрели на карту клеток.</p>
+<p>Одна точка — одна клетка.<br>Исходные признаки — активность тысяч генов.<br>На рисунке у каждой клетки всего две координаты.</p>
+<p>Откуда взялись эти координаты?</p><div class="mini-table"><p>Условный фрагмент «клетки × гены»</p>
+<table class="caption-top">
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">ген 1</th>
+<th data-quarto-table-cell-role="th">ген 2</th>
+<th data-quarto-table-cell-role="th">…</th>
+</tr>
+<tr class="even">
+<td>клетка A</td>
+<td>2,1</td>
+<td>0,0</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>клетка B</td>
+<td>0,4</td>
+<td>3,7</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>Тысячи признаков → 2 координаты</p></div></div><div class="visual"><figure class="atlas"><img src="assets/mouse-forebrain-umap.png" alt="UMAP-карта клеток переднего мозга мыши"><figcaption>UMAP задаёт расположение точек. Цвета показывают аннотации групп, найденных с помощью Leiden.</figcaption></figure></div></div>
+<footer>Координаты карты и принадлежность к группе — разные результаты.<br><a href="https://bensimonslab.github.io/mouse-forebrain-atlas/figure1.html#cluster-annotation">Ben Simons Lab · Mouse forebrain atlas, Figure 1</a></footer>
+</section>
+<section id="s1002" class="slide level2 section-divider">
+<h2>Часть II. Линейные проекции и PCA</h2>
+<div class="part"></div>
+<div class="composition"><div class="copy"></div><div class="visual"></div></div>
+<footer></footer>
+</section>
+<section id="s202" class="slide level2 slide202 wide projection-block">
+<h2>Проекция: 3D → 2D</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Архитектурные чертежи представляют трёхмерное здание на плоскости.</p><p>Разные виды сохраняют разные пространственные характеристики.</p></div><div class="visual"><div class="architecture"><figure><img src="assets/projections/bolshoi-1883.gif" alt="Большой театр в 1883 году"><figcaption>Большой театр. 1883 год.</figcaption></figure><span class="transform-arrow">→</span><figure><div class="drawing-window"><img class="front" src="assets/projections/bolshoi-drawing.jpg" alt="Фасады, план и разрез Большого театра 1821–1824 годов"></div><figcaption>Архитектурный чертёж. 1821–1824 годы.</figcaption></figure></div><div class="architecture-controls lab-controls"><button data-view="front">Фасад</button><button data-view="side">Боковой фасад</button></div><div class="architecture-formula">Вид спереди: (x, y, z) → (x, z)</div></div></div>
+<footer>Фото — перспективное изображение. Фото и чертёж относятся к разным состояниям театра; план и разрез не равны простой проекции.<br><a href="https://commons.wikimedia.org/wiki/File:Большой_театр_1883.gif">Фото: Н. А. Найденов · Wikimedia Commons</a> · <a href="https://kannelura.ru/dr/hits_26_02.jpg">Чертёж: Бове и Михайлов · Kannelura</a></footer>
+</section>
+<section id="s201" class="slide level2 slide201 wide projection-block">
+<h2>Проекция: 2D → 1D</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Каждая точка на плоскости имеет две координаты.</p><p>При проекции на ось x сохраняется только первая координата.</p></div><div class="visual"><div class="scene matrix-projection" data-matrix-projection="static"><canvas class="projection-flat" width="1450" height="430" role="img" aria-label="Облако точек слева и одномерная проекция справа"></canvas><div class="projection-equation"></div><div class="lab-controls"></div></div></div></div>
+<footer>26 фиксированных точек. Проекция сохраняет x и отбрасывает y. Цвет связывает исходные точки с их проекциями.</footer>
+</section>
+<section id="s203" class="slide level2 slide203 wide projection-block">
+<h2>Проекция: 4D → 3D</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Проекции можно строить даже для объектов, которые невозможно непосредственно увидеть.</p><p>Тессеракт — четырёхмерный аналог куба.</p></div><div class="visual"><div class="tesseract-animations"><img src="assets/projections/8-cell.gif" alt="Первая анимация проекции вращающегося тессеракта"><img src="assets/projections/8-cell-orig.gif" alt="Вторая анимация проекции вращающегося тессеракта"></div></div></div>
+<footer>Две анимации проекции вращающегося тессеракта. Экран показывает двумерное изображение трёхмерной проекции.<br>Jason Hise · <a href="https://commons.wikimedia.org/wiki/File:8-cell.gif">8-cell.gif · Public domain</a> · <a href="https://commons.wikimedia.org/wiki/File:8-cell-orig.gif">8-cell-orig.gif · CC0</a></footer>
+</section>
+<section id="s204" class="slide level2 slide204 wide projection-block">
+<h2>Линейное понижение размерности</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Проекция обобщается на любое число измерений: d → k, k &lt; d.</p><p>Каждая новая координата — линейная комбинация исходных признаков.</p></div><div class="visual"><div class="matrix-explanation"><div class="formula" data-tex="\mathbf z=W\mathbf x,\qquad W\in\mathbb R^{k\times d},\quad k<d"></div><p class="matrix-example-title">Пример: четыре исходные координаты превращаются в две</p><div class="formula" data-tex="\underbrace{\begin{bmatrix}0{,}8&amp;0{,}6&amp;0&amp;0\\0&amp;0&amp;0{,}6&amp;0{,}8\end{bmatrix}}_{W:\;2\times4}\;\underbrace{\begin{bmatrix}2\\1\\-1\\3\end{bmatrix}}_{\mathbf x:\;4\times1}=\underbrace{\begin{bmatrix}2{,}2\\1{,}8\end{bmatrix}}_{\mathbf z:\;2\times1}"></div><div class="matrix-row-explanation"><div class="formula" data-tex="z_1=0{,}8\cdot2+0{,}6\cdot1=2{,}2"></div><div class="formula" data-tex="z_2=0{,}6\cdot(-1)+0{,}8\cdot3=1{,}8"></div></div></div></div></div>
+<footer>Далее используем ортогональные проекции: строки W — взаимно перпендикулярные единичные векторы; WWᵀ = Iₖ.</footer>
+</section>
+<section id="s211" class="slide level2 slide211 wide projection-block">
+<h2>Проекция на вращаемую прямую: 2D → 1D</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Поворачиваем прямую, сохраняя исходные точки.</p><p>Новая координата — скалярное произведение с единичным направлением.</p></div><div class="visual"><div class="scene matrix-projection" data-matrix-projection="line"><canvas class="projection-flat" width="1450" height="430" tabindex="0" role="img" aria-label="Облако точек слева и одномерная проекция справа"></canvas><div class="projection-equation"></div><div class="lab-controls"></div></div></div></div>
+<footer>Перетаскивайте прямую мышью или меняйте угол ползунком. Масштаб проекций фиксирован; матрица показана с округлением до сотых.</footer>
+</section>
+<section id="s212" class="slide level2 slide212 wide projection-block">
+<h2>Проекция на вращаемую плоскость: 3D → 2D</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Поворачиваем плоскость, сохраняя исходное облако.</p><p>Две строки матрицы задают ортонормированные оси плоскости.</p></div><div class="visual"><div class="scene matrix-projection" data-matrix-projection="plane"><div class="projection-views"><div class="projection-world" tabindex="0" role="img" aria-label="Облако точек и вращаемая плоскость. Перетаскивайте мышью или используйте стрелки."></div><canvas class="projection-result" width="650" height="430" role="img" aria-label="Двумерные координаты проекций"></canvas></div><div class="projection-equation"></div><div class="lab-controls"></div></div></div></div>
+<footer>Перетаскивайте плоскость мышью или меняйте углы ползунками. Камера и масштаб фиксированы; цвет связывает точки с проекциями.</footer>
+</section>
+<section id="s206" class="slide level2 slide206 wide projection-block">
+<h2>Какую проекцию выбрать?</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Перед нами трёхмерный объект.</p><p>Найдите плоскость, на которой лучше всего сохраняется его форма.</p></div><div class="visual"><div class="scene fish-lab" data-fish-stage="explore"><div class="fish-head"><span>Исходный объект</span><span>Ортогональная проекция</span></div><div class="fish-views"><div class="fish-world"></div><canvas class="fish-projection" width="560" height="430" role="img" aria-label="Проекция рыбы"></canvas></div><div class="lab-controls"></div><div class="fish-info"></div></div></div></div>
+<footer>3000 фиксированных точек, равномерно по площади поверхности; seed = 42. Цвет и размер точек не кодируют глубину.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Модель повёрнута и равномерно масштабирована.</footer>
+</section>
+<section id="s505" class="slide level2 slide505 wide pca-math-slide">
+<h2>Максимум изменчивости</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>В 3D сохраняем две координаты: проецируем облако на плоскость.</p><p><strong>Выбираем плоскость с максимальной суммой дисперсий двух новых координат.</strong></p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="variance3d"><div class="pca-spatial-head"><span>Плоскость поперёк рыбы</span><span>Плоскость вдоль рыбы</span></div><div class="pca-spatial-compare" tabindex="0" role="img" aria-label="Две плоскости проекции одного трёхмерного облака. Вращайте вид мышью или стрелками."></div><canvas class="pca-spatial-projections" width="1450" height="190" role="img" aria-label="Две двумерные проекции в одинаковом масштабе"></canvas><div class="pca-spatial-values"></div><div class="pca-spatial-formula"></div><p class="pca-spatial-help">Мышь вращает оба 3D-вида. Плоскости и результаты проекции остаются теми же.</p></div></div></div>
+<footer>Одно центрированное 3D-облако: 3000 точек. Сохранённая дисперсия = Var(z₁) + Var(z₂). Делитель n; одинаковые масштабы двух карт.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s701" class="slide level2 slide701 wide spread-slide">
+<h2>Где находится центр данных?</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Среднее арифметическое — центр набора точек. В многомерном случае считаем его по каждой координате.</p><div class="formula" data-tex="\textstyle\mu=\frac1n\sum_{i=1}^{n}x_i"></div></div><div class="visual"><div class="scene spread-lab" data-spread="mean"><canvas width="1450" height="320" role="img" aria-label="Среднее одномерных, двумерных и трёхмерных данных"></canvas><div class="spread-three-formulas"><div class="formula" data-tex="\mu=\bar x"></div><div class="formula" data-tex="\boldsymbol\mu=(\bar x,\bar y)"></div><div class="formula" data-tex="\boldsymbol\mu=(\bar x,\bar y,\bar z)"></div></div><div class="spread-centering-equation"><div class="formula" data-tex="\mathbf x_i^{\prime}=\mathbf x_i-\boldsymbol\mu"></div></div><div class="lab-controls"><button data-center="">Центрировать данные</button><button data-reset="">Исходное положение</button></div><output class="spread-center-status" aria-live="polite"></output><p class="spread-caption">Центр масс при равных массах точек. Перенос сохраняет форму облаков и расстояния между точками.</p></div></div></div>
+<footer>Те же 3000 точек рыбы в 2D и 3D. Средние, дисперсии и расстояния вычисляются по данным; делитель n. Масштаб единицы одинаков по осям.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s702" class="slide level2 slide702 wide spread-slide">
+<h2>Насколько сильно разбросаны данные?</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Дисперсия — средний квадрат отклонения от среднего. Обычные отклонения при суммировании взаимно уничтожаются.</p><div class="formula" data-tex="\textstyle\operatorname{Var}(x)=\frac1n\sum_{i=1}^{n}(x_i-\bar x)^2"></div></div><div class="visual"><div class="scene spread-lab" data-spread="variance"><canvas width="1450" height="435" role="img" aria-label="Отклонения пяти точек, площади квадратов и три набора с разной дисперсией"></canvas><div class="spread-variance-equation"></div><div class="lab-controls"><button data-next="">Показать квадраты</button><button data-reset="">Сначала</button><label>Растяжение <input data-scale="" type="range" min="0.25" max="1.5" step="0.05" value="1"><output></output></label></div><p class="spread-caption">Большой разброс проекций рыбы означает большую дисперсию. Среднее при растяжении остаётся прежним.</p></div></div></div>
+<footer>Учебные наборы: (−2, −1, 0, 1, 2), (−4, −2, 0, 2, 4), (−6, −3, 0, 3, 6). Везде делитель n = 5 и одинаковый масштаб осей.</footer>
+</section>
+<section id="s703" class="slide level2 slide703 wide spread-slide">
+<h2>Как измерить разброс многомерного облака?</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Общий разброс — средний квадрат евклидова расстояния от точки до центра облака.</p><div class="formula" data-tex="\textstyle D=\frac1n\sum_{i=1}^{n}\|\mathbf x_i-\boldsymbol\mu\|^2"></div></div><div class="visual"><div class="scene spread-lab" data-spread="total"><canvas class="spread-distances" width="1450" height="220" role="img" aria-label="Расстояние от центра и координатные отклонения в одном, двух и трёх измерениях"></canvas><div class="spread-three-formulas spread-distance-formulas"><div class="formula" data-tex="d_i^2=\Delta x_i^2"></div><div class="formula" data-tex="d_i^2=\Delta x_i^2+\Delta y_i^2"></div><div class="formula" data-tex="d_i^2=\Delta x_i^2+\Delta y_i^2+\Delta z_i^2"></div></div><p class="spread-delta">Δxᵢ = xᵢ − x̄; аналогично для y и z. Складываем квадраты отклонений по координатам.</p><div class="spread-total-layout"><canvas class="spread-rotate" width="600" height="215" role="img" aria-label="Неподвижная рыба и вращаемые ортогональные оси"></canvas><div><div class="spread-total-derivation"><div class="formula" data-tex="\textstyle D=\frac1n\sum_i\left(\Delta x_i^2+\Delta y_i^2\right)"></div><div class="formula" data-tex="\textstyle=\underbrace{\frac1n\sum_i\Delta x_i^2}_{\operatorname{Var}(x)}+\underbrace{\frac1n\sum_i\Delta y_i^2}_{\operatorname{Var}(y)}"></div></div><div class="spread-total-bar"><span></span><em></em></div><div class="spread-total-values"></div></div></div><div class="lab-controls"><label>Поворот осей <input data-angle="" type="range" min="0" max="180" step="1" value="0"><output></output></label></div><div class="spread-general"><strong>Общий разброс — сумма дисперсий по всем координатам.</strong><div class="formula" data-tex="\textstyle D=\sum_{j=1}^{d}\operatorname{Var}(X_j)"></div></div><p class="spread-question">Можно ли повернуть оси так, чтобы на первую приходилась максимальная доля разброса?</p></div></div></div>
+<footer>Те же 3000 точек рыбы в 2D и 3D. Средние, дисперсии и расстояния вычисляются по данным; делитель n. Масштаб единицы одинаков по осям.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s506" class="slide level2 slide506 wide pca-math-slide">
+<h2>Главные компоненты</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Три исходных признака — три главные компоненты.</p><p>Для перехода 3D → 2D сохраняем плоскость PC₁ и PC₂.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="components3d"><div class="pca-components-layout"><div class="pca-covariance"><div class="pca-spatial-cov-formula"></div><div class="pca-spatial-cov-values"></div><p><strong>Математический факт</strong><br>Три собственных вектора C задают взаимно перпендикулярные главные оси.</p><div class="formula" data-tex="C\mathbf v_i=\lambda_i\mathbf v_i,\quad i=1,2,3"></div><p class="pca-eigen-legend">vᵢ — направление · λᵢ — дисперсия</p><div class="formula" data-tex="\lambda_1\geq\lambda_2\geq\lambda_3"></div></div><div><div class="pca-spatial-components" tabindex="0" role="img" aria-label="Облако рыбы и три главные оси. Вращайте вид мышью или стрелками."></div><div class="pca-spatial-eigen-values"></div></div></div><p class="pca-spatial-retained"></p></div></div></div>
+<footer>Те же 3000 точек в 3D. C и λ рассчитаны с делителем n. Мышь вращает вид; направления главных компонент относительно рыбы не меняются.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s503" class="slide level2 slide503 wide pca-math-slide">
+<h2>Максимум дисперсии = минимум ошибки</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Попробуем восстановить исходную точку, зная только её координату на новой оси.</p><p>Ошибка восстановления — расстояние между исходной точкой и её проекцией.</p></div><div class="visual"><div class="scene pca-math-lab" data-pca-math="proof"><div class="pca-proof-layout"><canvas width="650" height="360" role="img" aria-label="Точка, её проекция и прямоугольный треугольник ошибки"></canvas><div class="pca-proof-math"></div></div><div class="pca-proof-total"></div><div class="pca-proof-bar"></div><div class="pca-proof-conclusion"></div><div class="lab-controls"></div></div></div></div>
+<footer>Все xᵢ отсчитаны от среднего. Для единичного v: zᵢ = ⟨xᵢ, v⟩, восстановление x̂ᵢ = zᵢv. Везде делитель n.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s507" class="slide level2 slide507 wide pca-math-slide">
+<h2>Дисперсия и ошибка: всё облако</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Восстанавливаем каждую точку облака по одной координате.</p><p>Средняя квадратичная ошибка учитывает все точки, а не только отдельный пример.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="cloudproof"><canvas class="pca-cloud-proof" width="1450" height="340" role="img" aria-label="Облако рыбы, восстановленные точки и ошибки ортогональной проекции"></canvas><div class="pca-cloud-identity"></div><div class="pca-proof-bar"></div><div class="pca-proof-conclusion"></div><div class="lab-controls"></div></div></div></div>
+<footer>То же центрированное 2D-облако. Красные отрезки показаны для 40 точек, дисперсии и MSE вычисляются по всем 3000 точкам с делителем n.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s504" class="slide level2 slide504 wide pca-math-slide">
+<h2>PCA: от идеи к алгоритму</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"></div><div class="visual"><div class="scene pca-math-lab" data-pca-math="algorithm"><ol class="pca-algorithm-steps"><li>Центрируем данные.</li><li>Вычисляем ковариационную матрицу.</li><li>Находим её собственные векторы и собственные значения.</li><li>Выбираем k собственных векторов с наибольшими собственными значениями.</li><li>Проецируем данные на выбранные оси.</li></ol><canvas width="1450" height="290" role="img" aria-label="Одна рыба: исходные данные, центрирование, главные оси, проекция"></canvas><p class="pca-definition"><strong>PCA</strong> — метод линейного снижения размерности: находит ортогональные направления максимальной дисперсии и сохраняет наиболее значимые из них.</p><div class="pca-equivalence"><span>Максимум сохранённой дисперсии</span><span>⇔</span><span>Минимум среднеквадратичной ошибки</span></div></div></div></div>
+<footer>Оптимальность — среди ортогональных линейных проекций заданной размерности для центрированных данных. На схеме k = 1.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s1003" class="slide level2 section-divider">
+<h2>Часть III. Применение PCA</h2>
+<div class="part"></div>
+<div class="composition"><div class="copy"></div><div class="visual"></div></div>
+<footer></footer>
+</section>
+<section id="s130" class="slide level2 slide130">
+<h2>PCA в sklearn</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><pre class="python-example"><code>from sklearn.decomposition import PCA
+
+pca = PCA(
+    n_components=10,
+    svd_solver="full",
+    whiten=False,
+)
+
+Z_train = pca.fit_transform(X_train)
+Z_val = pca.transform(X_val)
+X_restored = pca.inverse_transform(Z_val)</code></pre><p class="code-shapes">Z_train: 1077 × 10<br>Z_val: 360 × 10 · X_restored: 360 × 64</p></div><div class="visual"><div class="parameter-list"><p><code>n_components=10</code><br>Целое число задаёт количество компонент. При <code>svd_solver="full"</code> значение <code>0.95</code> автоматически выбирает число компонент, сохраняющих не менее 95% дисперсии.</p><p><code>svd_solver="full"</code><br>Точный расчёт направлений через SVD. При <code>"auto"</code> библиотека сама выбирает способ вычисления.</p><p><code>whiten=False</code><br>Сохраняем масштабы новых координат. При <code>True</code> их дисперсии на train приводятся к единице.</p><p><code>fit_transform</code> обучает PCA и преобразует train.<br><code>transform</code> применяет те же параметры.<br><code>inverse_transform</code> восстанавливает приближение исходных признаков.</p><p class="parameter-caution">PCA центрирует признаки, но не стандартизирует их автоматически.</p></div></div></div>
+<footer>Digits: яркости / 16; X_train.shape = (1077, 64), X_val.shape = (360, 64). Число компонент проверено на validation.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">scikit-learn · PCA</a> · <a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn · предотвращение утечки данных</a></footer>
+</section>
+<section id="s601" class="slide level2 slide601 wide digits-lab-slide">
+<h2>Распознавание рукописных цифр</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>По изображению определяем, какая цифра на нём написана.</p><p><strong>1797 изображений · 8 × 8 пикселей<br>64 признака · 10 классов</strong></p></div><div class="visual"><div class="scene digits-lab" data-digits-lab="gallery"><canvas width="1450" height="550" role="img" aria-label="Визуализация реальных данных Digits"></canvas><p class="digits-question">Нужны ли нам все 64 признака, чтобы распознать цифру?</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s602" class="slide level2 slide602 wide digits-lab-slide">
+<h2>Каждое изображение — точка в 64-мерном пространстве</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Каждая координата вектора — яркость одного пикселя.</p><div class="formula" data-tex="\mathbb{R}^{8\times8}\longrightarrow\mathbb{R}^{64}"></div></div><div class="visual"><div class="scene digits-lab" data-digits-lab="vector"><canvas width="1450" height="490" role="img" aria-label="Визуализация реальных данных Digits"></canvas><output aria-live="polite"></output><p class="digits-question">Весь датасет — облако из 1797 точек в 64-мерном пространстве.</p><p class="digits-caption">Наведите на пиксель: его яркость найдётся в матрице и векторе. Как у рыбы, ищем направления изменчивости облака.</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s603" class="slide level2 slide603 wide digits-lab-slide">
+<h2>Все ли пиксели одинаково информативны?</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Некоторые пиксели почти не меняются. Другие изменяются согласованно.</p><p>Форма цифры определяется сочетаниями пикселей: в данных может быть избыточность.</p></div><div class="visual"><div class="scene digits-lab" data-digits-lab="redundancy"><canvas width="1450" height="500" role="img" aria-label="Визуализация реальных данных Digits"></canvas><output aria-live="polite"></output><p class="digits-caption">Наведите на ковариационную матрицу, чтобы увидеть пару пикселей. Малая дисперсия сама по себе не означает бесполезность для классификации.</p></div></div></div>
+<footer>Среднее, дисперсии и ковариация — по train. Здесь делитель n; explained_variance_ в sklearn использует n − 1. Направления и доли дисперсии совпадают.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s604" class="slide level2 slide604 wide digits-lab-slide">
+<h2>Как выглядят главные компоненты?</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Компонента — направление в ℝ⁶⁴. Её 64 коэффициента можно разложить в изображение 8 × 8.</p><p><strong>Новые признаки описывают пространственные паттерны, а не отдельные пиксели.</strong></p></div><div class="visual"><div class="scene digits-lab" data-digits-lab="components"><canvas width="1450" height="580" role="img" aria-label="Визуализация реальных данных Digits"></canvas><p class="digits-caption">Общая шкала коэффициентов для всех 16 компонент. Знак собственного вектора произволен; среднее изображение — не компонента.</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s605" class="slide level2 slide605 wide digits-lab-slide">
+<h2>Из пикселей — в коэффициенты</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><div class="formula" data-tex="z_i=(\mathbf{x}-\boldsymbol\mu)^T\mathbf v_i"></div><div class="formula" data-tex="\hat{\mathbf x}=\boldsymbol\mu+\sum_{i=1}^{5}z_i\mathbf v_i"></div></div><div class="visual"><div class="scene digits-lab" data-digits-lab="constructor"><canvas width="1450" height="280" role="img" aria-label="Визуализация реальных данных Digits"></canvas><div class="digits-coefficients"></div><div class="lab-controls"><label>Цифра <select data-digit="" aria-label="Выбрать тестовую цифру"></select></label><button data-action="mean">Среднее изображение</button><button data-action="restore">Восстановить цифру</button></div><p class="digits-caption">μ — среднее изображение · vᵢ — общая для всех цифр компонента · zᵢ — её коэффициент. Ползунки: ±3σ с включением фактического zᵢ. Обрезка яркостей — только при показе.</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s606" class="slide level2 slide606 wide digits-lab-slide">
+<h2>Сколько компонент достаточно?</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Сохраняем первые k компонент и восстанавливаем одни и те же тестовые цифры.</p><p><strong>При каком k цифры уже узнаваемы?</strong></p></div><div class="visual"><div class="scene digits-lab" data-digits-lab="reconstruction"><canvas width="1450" height="570" role="img" aria-label="Визуализация реальных данных Digits"></canvas><div class="lab-controls"><label>Компонент k <input data-k="" type="range" min="0" max="64" value="10"><output></output></label></div><output class="digits-stat" aria-live="polite"></output><p class="digits-question">А сколько компонент потребуется алгоритму машинного обучения?</p></div></div></div>
+<footer>Ошибка = средняя по 450 тестовым изображениям сумма квадратов ошибок по 64 пикселям, без обрезки. k = 0: среднее изображение. Яркости везде 0–16.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s607" class="slide level2 slide607 wide digits-lab-slide">
+<h2>Посмотрим на 64-мерное облако точек</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Две главные компоненты превращают 64-мерные объекты в точки на плоскости.</p><p><strong>PCA ничего не знает о классах изображений.</strong></p></div><div class="visual"><div class="scene digits-lab" data-digits-lab="scatter"><canvas width="1450" height="470" role="img" aria-label="Визуализация реальных данных Digits"></canvas><div class="lab-controls"><button data-action="classes">Показать классы</button><label>Ось X <select data-axis="x"></select></label><label>Ось Y <select data-axis="y"></select></label></div><div class="digits-legend lab-controls"></div><p class="digits-caption">1797 точек. Наведите на точку, чтобы увидеть цифру. Цвет — только разметка для просмотра: пересечение в 2D не доказывает неразделимость в 64D.</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s608" class="slide level2 slide608 wide digits-lab-slide">
+<h2>Проверим на задаче классификации</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Один алгоритм: <strong>kNN, 5 соседей</strong>. Меняем число компонент m, а не число соседей.</p><p>После PCA классифицируем векторы коэффициентов, измеряем долю верных ответов — Accuracy.</p></div><div class="visual"><div class="scene digits-lab" data-digits-lab="pipeline"><div class="digits-pipelines"><div><p>Изображение → <b>64 пикселя</b> → kNN → класс</p><span class="digits-vector64"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><pre><code>model = KNeighborsClassifier(n_neighbors=5)
+
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)</code></pre></div><div><p>64 пикселя → PCA → <b>m компонент</b> → kNN</p><span class="digits-vector10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><pre><code>from sklearn.pipeline import make_pipeline
+
+model = make_pipeline(
+    PCA(n_components=10, svd_solver="full"),
+    KNeighborsClassifier(n_neighbors=5)
+)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)</code></pre></div></div><div class="digits-split"><p><strong>Train · 1347</strong> → fit PCA → transform → fit kNN</p><p><strong>Test · 450</strong> → transform тем же PCA → predict kNN</p></div><p class="digits-question">Насколько изменится Accuracy, если оставить 10 компонент?</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s609" class="slide level2 slide609 wide digits-lab-slide">
+<h2>Меньше признаков — почти то же качество</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><div class="digits-headline"></div></div><div class="visual"><div class="scene digits-lab" data-digits-lab="results"><canvas width="1450" height="420" role="img" aria-label="Визуализация реальных данных Digits"></canvas><div class="lab-controls"><label>Компонент m <input data-k="" type="range" min="1" max="64" value="20"><output></output></label></div><output class="digits-stat" aria-live="polite"></output><div class="digits-conclusions"><p>64 пикселя можно заменить меньшим числом признаков.</p><p>Для классификации не нужно идеально восстановить изображение.</p><p>Сохранённая дисперсия и качество задачи — разные величины.</p></div><p class="digits-caption">Это демонстрация на одном test-разбиении. На практике m выбирают на validation или кросс-валидации; test оставляют для итоговой оценки. Время работы не измерялось.</p></div></div></div>
+<footer>Digits · пиксели 0–16 · train: 1347, test: 450 · stratify=y, random_state=42. PCA обучен только на train, без стандартизации.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s610" class="slide level2 slide610 wide digits-lab-slide noise-lab-slide">
+<h2>А что, если данные зашумлены?</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Шум возникает при съёмке, передаче или измерении. Добавим независимое случайное число к каждому пикселю.</p><div class="formula" data-tex="\tilde x=x+\varepsilon,\quad\varepsilon\sim\mathcal N(0,\sigma^2)"></div></div><div class="visual"><div class="scene noise-lab" data-noise-lab="noise"><canvas width="1450" height="530" role="img" aria-label="Пять тестовых цифр при разных уровнях шума"></canvas><div class="lab-controls"><label>Интенсивность σ <input data-sigma="" type="range" min="0" max="10" step="0.5" value="4"><output></output></label><button data-new-noise="">Новый шум</button><button data-reset-noise="">Шум эксперимента</button></div><p class="noise-realization digits-caption"></p><p class="digits-question">Может ли снижение размерности помочь избавиться от шума?</p></div></div></div>
+<footer>Digits · прежнее разбиение 1347/450. PCA и kNN (5 соседей) обучены на чистом train. Яркости 0–16; обрезка только при показе.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s611" class="slide level2 slide611 wide digits-lab-slide noise-lab-slide">
+<h2>Отбрасываем шум вместе с компонентами</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Проецируем зашумлённое изображение на первые k компонент чистых данных и восстанавливаем его.</p><div class="formula" data-tex="\tilde{\mathbf x}\xrightarrow{\mathrm{PCA}}\mathbf z\xrightarrow{\mathrm{inverse\ transform}}\hat{\mathbf x}"></div></div><div class="visual"><div class="scene noise-lab" data-noise-lab="filter"><canvas width="1450" height="540" role="img" aria-label="Геометрия подавления шума, восстановленные цифры и ошибка на пиксель"></canvas><div class="lab-controls"><label>Компонент k <input data-k="" type="range" min="0" max="64" value="15"><output></output></label></div><output class="noise-stat" aria-live="polite"></output><p class="digits-caption"><strong>Мало компонент — теряем сигнал. Много компонент — сохраняем шум.</strong><br>MSE относительно чистого оригинала, на один пиксель: ошибка предыдущего блока ÷ 64.</p></div></div></div>
+<footer>σ = 4 · фиксированный шум: numpy default_rng(42). Ошибки по всем 450 test-изображениям. При k = 64 возвращается весь зашумлённый вход.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s612" class="slide level2 slide612 wide digits-lab-slide noise-lab-slide">
+<h2>Когда потеря информации полезна</h2>
+<div class="part">Часть III. Применение PCA</div>
+<div class="composition"><div class="copy"><p>Обучаемся на чистых цифрах, предсказываем классы зашумлённых. Меняем только представление данных.</p><p><strong>Устойчивее ли к шуму компактное представление?</strong></p></div><div class="visual"><div class="scene noise-lab" data-noise-lab="accuracy"><canvas width="1450" height="440" role="img" aria-label="Accuracy чистых и зашумлённых цифр для всех количеств компонент"></canvas><div class="lab-controls"><label>Интенсивность σ <input data-sigma="" type="range" min="0" max="10" step="0.5" value="4"><output></output></label><button data-example="">σ = 4</button></div><output class="noise-stat" aria-live="polite"></output><p class="digits-question">Снижение размерности может отбрасывать не только полезную информацию, но и шум.</p><p class="digits-caption">Минимум ошибки восстановления и максимум Accuracy могут достигаться при разных k.<br>Выигрыш зависит от данных, уровня и реализации шума. Число компонент выбирают на validation, а не на test.</p></div></div></div>
+<footer>Одна реализация шума: numpy default_rng(42), σ = 0…10 с шагом 0,5. Чистая кривая взята из предыдущего блока; модели не переобучаются.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn · Digits</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA</a></footer>
+</section>
+<section id="s1004" class="slide level2 section-divider">
+<h2>Часть IV. Нелинейные методы и выбор представления</h2>
+<div class="part"></div>
+<div class="composition"><div class="copy"></div><div class="visual"></div></div>
+<footer></footer>
+</section>
+<section id="s303" class="slide level2 slide303 wide nonlinear-block">
+<h2>Линейные и нелинейные преобразования</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Линейное преобразование: z = Wx.</p><p>Нелинейное преобразование: z = f(x).</p></div><div class="visual"><div class="scene nonlinear-lab" data-nonlinear="303"><canvas width="1450" height="510" aria-label="Преобразования координатной сетки"></canvas><div class="nonlinear-formula"></div><div class="lab-controls"></div><output></output></div></div></div>
+<footer>Здесь размерность сохраняется: 2D → 2D. Сетки вычислены по формулам. PCA применяет линейное преобразование к центрированным данным.</footer>
+</section>
+<section id="s802" class="slide level2 slide802 wide cartography-slide">
+<h2>Картографические проекции</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Сферическую поверхность нельзя развернуть в плоскость, сохранив все расстояния.</p><p>Разные проекции по-разному искажают формы, площади и расстояния.</p></div><div class="visual"><div class="cartography-families"><figure><h3>Цилиндрическая</h3><div class="cartography-crop cylinder"><img src="assets/cartography/map-projections.jpg" alt="Цилиндрическая: фрагмент схемы из Морской библиотеки"></div><figcaption>Поверхность проецируют на цилиндр.</figcaption></figure><figure><h3>Коническая</h3><div class="cartography-crop cone"><img src="assets/cartography/map-projections.jpg" alt="Коническая: фрагмент схемы из Морской библиотеки"></div><figcaption>Поверхность проецируют на конус.</figcaption></figure><figure><h3>Азимутальная</h3><div class="cartography-crop azimuth"><img src="assets/cartography/map-projections.jpg" alt="Азимутальная: фрагмент схемы из Морской библиотеки"></div><figcaption>Поверхность проецируют на плоскость.</figcaption></figure></div><p class="cartography-question">Какое свойство карты важнее сохранить для нашей задачи?</p></div></div>
+<footer>Фрагменты одной иллюстрации: <a href="http://sea-library.ru/images/stories/main9/morskie_karti.jpg">Морская библиотека · картографические проекции</a>. Геометрические схемы объясняют семейства проекций.</footer>
+</section>
+<section id="s902" class="slide level2 slide902 wide nonlinear-story-slide">
+<h2>Картографические проекции</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Одну поверхность можно описать разными координатами. Выбирая карту, мы выбираем, какое свойство сохранить.</p></div><div class="visual"><div class="scene cartography-lab" data-default="merc"><div class="cartography-views"><div class="earth-stage" tabindex="0" role="img" aria-label="Вращаемый трёхмерный глобус Земли; мышь или клавиши стрелок"></div><canvas class="earth-map" width="820" height="450" role="img" aria-label="Карта Земли в выбранной картографической проекции"></canvas></div><div class="lab-controls"><label>Проекция <select data-projection=""><option value="merc">Меркатора</option><option value="cea">Равновеликая цилиндрическая</option></select></label><label>Центральный меридиан <input data-meridian="" type="range" min="-180" max="180" step="5" value="0"><output></output></label><button data-reset="">Сначала</button></div><p class="cartography-property"></p><output class="cartography-coordinates" aria-live="polite"></output><p class="cartography-help">Мышь и стрелки вращают глобус. Меридиан меняет центр карты. Круги на сфере имеют одинаковый угловой радиус 7°.</p></div></div></div>
+<footer>Известная геометрия, а не обучение по данным. Круги на экваторе и на широте 60° имеют одинаковый угловой радиус 7°.<br><a href="https://svs.gsfc.nasa.gov/30614/">NASA / GSFC · Blue Marble</a> · <a href="https://proj.org/en/stable/operations/projections/merc.html">PROJ · Меркатор</a> · <a href="https://proj.org/en/stable/operations/projections/cea.html">PROJ · равновеликая</a></footer>
+</section>
+<section id="s912" class="slide level2 slide912 wide nonlinear-story-slide">
+<h2>Гипотеза многообразия</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"></div><div class="visual"><div class="manifold-statement"><p class="manifold-main">Многие реальные многомерные данные лежат на низкоразмерных многообразиях или вблизи них, вложенных в пространство высокой размерности. Иными словами, для описания внутренней структуры данных может требоваться значительно меньше координат, чем содержит их исходное представление.</p><div class="manifold-definitions"><p><strong>Наблюдаемая размерность</strong><br>Число координат, которыми описывается объект.</p><p><strong>Внутренняя размерность</strong><br>Число независимых параметров, необходимых для описания его состояний.</p></div><p class="manifold-caution">Это гипотеза о структуре данных. Она выполняется не для любого набора объектов.</p></div></div></div>
+<footer>Низкая внутренняя размерность не означает, что данные лежат на прямой или плоскости.</footer>
+</section>
+<section id="s913" class="slide level2 slide913 wide grid-cells-slide">
+<h2>Активность нейронов пространственной навигации имеет топологию тора</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Нейроны решётки активируются в периодически расположенных областях пространства.<br>Каждый момент времени можно представить как точку в пространстве активностей многих нейронов.<br><strong>В этих данных была обнаружена низкоразмерная структура с топологией тора.</strong></p></div><div class="visual"><div class="grid-cell-overview"><div class="grid-cell-figures"><figure><div class="grid-cell-crop"><img src="assets/grid-cells/gardner-figure1.png" alt="Один нейрон активируется в нескольких периодически расположенных местах" style="width:6156.222px;left:-3414.667px;top:-1554.222px"></div><figcaption>Один нейрон активируется в нескольких периодически расположенных местах</figcaption></figure><figure><div class="grid-cell-crop"><img src="assets/grid-cells/gardner-figure1.png" alt="Разные нейроны имеют похожую решётчатую структуру, но с разными сдвигами" style="width:2289.504px;left:-44.050px;top:-21.488px"></div><figcaption>Разные нейроны имеют похожую решётчатую структуру, но с разными сдвигами</figcaption></figure></div><figure class="grid-cell-result"><div class="grid-cell-video"><video controls="" muted="" loop="" playsinline="" preload="metadata" data-autoplay="" poster="assets/grid-cells/gardner-video1-poster.jpg" aria-label="Вращающееся облако совместной активности 149 нейронов, оригинальное Supplementary Video 1"><source src="assets/grid-cells/gardner-video1.mp4" type="video/mp4"></video><div class="grid-cell-dimensions"><div><strong>149</strong><span>наблюдаемые признаки</span></div><b aria-hidden="true">→</b><div><strong>2</strong><span>внутренняя размерность</span></div></div></div><figcaption>Совместная активность нейронов образует<br>многообразие с топологией тора</figcaption></figure></div></div></div>
+<footer><a href="https://doi.org/10.1038/s41586-021-04268-7">Gardner et al. · Nature, 2022</a> · Figure 1a, c (фрагменты), Supplementary Video 1 (3D UMAP) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>Модуль grid cells; тор описывает пространство активности, а не форму мозга; вывод подтверждён дополнительной топологической проверкой.</footer>
+</section>
+<section id="s901" class="slide level2 slide901 wide nonlinear-story-slide">
+<h2>А если данные искривлены?</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>PCA ищет оптимальную плоскость. Но искривлённый лист не становится плоским при линейном проецировании.<br><strong>Можно ли выбрать проекцию, которая развернёт Swiss roll?</strong></p></div><div class="visual"><div class="scene story-lab" data-story="901"><canvas width="1450" height="510" aria-label="А если данные искривлены?"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Swiss roll: 650 точек, seed=42. Проекция центрирована. PCA вычислен по этим же точкам. Развёртка использует известные длину спирали и высоту, а не обучение.</footer>
+</section>
+<section id="s903" class="slide level2 slide903 wide nonlinear-story-slide">
+<h2>Сколько измерений на самом деле нужно данным?</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Один Swiss roll — три представления. Сравните наблюдаемые координаты, линейную проекцию и внутренние координаты поверхности.</p></div><div class="visual"><div class="scene story-lab" data-story="903"><canvas width="1450" height="510" aria-label="Сколько измерений на самом деле нужно данным?"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Swiss roll: те же 650 точек, seed=42. Идеальная развёртка — известные длина вдоль спирали и высота, не результат Isomap.</footer>
+</section>
+<section id="s904" class="slide level2 slide904 wide nonlinear-story-slide">
+<h2>Что значит «близко»?</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Точки могут быть близки в пространстве, но далеки вдоль поверхности.<br>Какое расстояние отражает внутреннюю геометрию данных?</p></div><div class="visual"><div class="scene story-lab" data-story="904"><canvas width="1450" height="510" aria-label="Что значит «близко»?"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Swiss roll: те же 650 точек, seed=42. Точная геодезическая — прямая в координатах «длина вдоль спирали, высота», перенесённая на поверхность.</footer>
+</section>
+<section id="s905" class="slide level2 slide905 wide nonlinear-story-slide">
+<h2>Восстанавливаем поверхность по соседям</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Для близких точек расстояние по прямой приближает расстояние по поверхности.<br>Соединим соседей и будем искать короткие пути по этим связям.</p></div><div class="visual"><div class="scene story-lab" data-story="905"><canvas width="1450" height="510" aria-label="Восстанавливаем поверхность по соседям"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Симметризованный граф k ближайших соседей; вес ребра — расстояние в 3D. Путь по графу приближает геодезическую и не обязан совпадать с ней.</footer>
+</section>
+<section id="s906" class="slide level2 slide906 wide nonlinear-story-slide">
+<h2>Isomap: от расстояний к координатам</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Граф соседей → кратчайшие пути → новые координаты.<br><strong>Isomap старается сохранить внутреннюю геометрию данных.</strong> Для размещения точек используется классическое многомерное шкалирование — MDS.</p></div><div class="visual"><div class="scene story-lab" data-story="906"><canvas width="1450" height="510" aria-label="Isomap: от расстояний к координатам"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Те же 650 точек, seed=42; k = 2, 8, 50. Несвязные компоненты не соединяем искусственно. Все состояния вычислены заранее. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a></footer>
+</section>
+<section id="s907" class="slide level2 slide907 wide nonlinear-story-slide">
+<h2>А обязательно ли сохранять все расстояния?</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Для исследования часто важнее понять, какие объекты похожи и образуют группы.<br>Вместо всей геометрии сосредоточимся на локальном сходстве объектов.</p></div><div class="visual"><div class="scene story-lab" data-story="907"><canvas width="1450" height="510" aria-label="А обязательно ли сохранять все расстояния?"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Метро: один фрагмент линий Victoria и Bakerloo, Лондон. <a href="https://api.tfl.gov.uk/Line/victoria/StopPoints">Координаты станций · TfL</a> · <a href="https://content.tfl.gov.uk/standard-tube-map.pdf">Порядок станций · TfL</a><br>Схема иллюстрирует выбор информации; t-SNE не гарантирует сохранение топологии сети. <a href="https://www.jmlr.org/papers/v9/vandermaaten08a.html">van der Maaten &amp; Hinton · t-SNE, 2008</a></footer>
+</section>
+<section id="s908" class="slide level2 slide908 wide nonlinear-story-slide">
+<h2>Красивая карта — не обязательно точная карта</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Размеры островов, расстояния между ними и число островов нельзя напрямую переносить на исходные данные.<br><strong>t-SNE — метод визуализации, а не алгоритм кластеризации.</strong></p></div><div class="visual"><div class="scene story-lab" data-story="908"><canvas width="1450" height="510" aria-label="Красивая карта — не обязательно точная карта"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Головоломка: 2 × 100 точек; t-SNE perplexity=30, seed=42. <a href="https://distill.pub/2016/misread-tsne/">По идее Wattenberg, Viégas, Johnson · Distill, 2016</a><br>Digits: яркость / 16; perplexity = 5, 30, 100; init=PCA, learning_rate=auto, 1000 итераций, seed=42. Меняется только perplexity.</footer>
+</section>
+<section id="s909" class="slide level2 slide909 wide nonlinear-story-slide">
+<h2>UMAP: карта соседства</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>UMAP строит взвешенную сеть соседства и ищет новое расположение точек, воспроизводящее эти связи.<br>Сильная связь означает высокую локальную близость.</p></div><div class="visual"><div class="scene story-lab" data-story="909"><canvas width="1450" height="510" aria-label="UMAP: карта соседства"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Digits: яркость / 16; n_neighbors = 5, 15, 50; min_dist=0,1, metric=euclidean, 500 эпох, init=spectral, seed=42. <a href="https://umap-learn.readthedocs.io/en/latest/parameters.html">umap-learn · параметры</a> · <a href="https://umap-learn.readthedocs.io/en/latest/transform.html">transform</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">sklearn · TSNE</a></footer>
+</section>
+<section id="s910" class="slide level2 slide910 wide nonlinear-story-slide">
+<h2>Один датасет — разные карты</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>Одинаковые 1797 цифр и 64 признака. Метки классов не участвуют в построении карт.<br>Наведите на точку: тот же объект и его 10 соседей из исходного пространства выделятся на всех картах.</p></div><div class="visual"><div class="scene story-lab" data-story="910"><canvas width="1450" height="560" aria-label="Один датасет — разные карты"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Все 1797 Digits, яркость / 16, без стандартизации признаков. PCA: full; Isomap: 12 соседей; t-SNE: perplexity=30; UMAP: 15 соседей, min_dist=0,1. Seed=42.<br>В каждой панели одинаковый масштаб по x и y; между методами шкалы различны. Сохранение 10 соседей — частная проверка, не общая оценка качества.</footer>
+</section>
+<section id="s911" class="slide level2 slide911 wide nonlinear-story-slide">
+<h2>Что мы хотим сохранить?</h2>
+<div class="part">Часть IV. Нелинейные методы и выбор представления</div>
+<div class="composition"><div class="copy"><p>У разных методов разные цели. Сначала выбираем, какую информацию важно сохранить.</p></div><div class="visual"><div class="story-tabs"><div class="lab-controls"><button data-tab="table">Сравнение методов</button><button data-tab="atlas">Вернуться к атласу</button></div><div data-panel="table">
+<table class="story-methods caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Метод</th>
+<th data-quarto-table-cell-role="th">Что сохраняет / оптимизирует</th>
+<th data-quarto-table-cell-role="th">Для чего</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PCA</td>
+<td>Разброс проекций / ошибку восстановления</td>
+<td>Сжатие, подготовка признаков, удаление шума</td>
+</tr>
+<tr class="even">
+<td>Isomap</td>
+<td>Расстояния вдоль поверхности</td>
+<td>Разворачивание искривлённой структуры</td>
+</tr>
+<tr class="odd">
+<td>t-SNE</td>
+<td>Локальные сходства объектов</td>
+<td>Исследование и визуализация</td>
+</tr>
+<tr class="even">
+<td>UMAP</td>
+<td>Взвешенные отношения соседства</td>
+<td>Карты и новые представления</td>
+</tr>
+</tbody>
+</table>
+<p class="story-takeaway">Снижение размерности — выбор того,<br>какую информацию мы хотим сохранить.</p></div><div data-panel="atlas" hidden=""><div class="story-atlas"><figure><img src="assets/mouse-forebrain-umap.png" alt="Та же UMAP-карта клеток переднего мозга мыши, что в начале лекции"></figure><div><h3>Откуда взялись координаты?</h3><p>Тысячи уровней экспрессии генов → 2 координаты UMAP.</p><p>UMAP определяет расположение точек.</p><p>Цвета — аннотации групп, найденных отдельно с помощью Leiden.</p><p>Близость на карте проверяем в исходных данных.</p><p><strong>Лучшей карты для всех задач нет.</strong></p></div></div></div></div></div></div>
+<footer>Представление выбирают под задачу. <a href="https://bensimonslab.github.io/mouse-forebrain-atlas/figure1.html#cluster-annotation">Ben Simons Lab · Mouse forebrain atlas, Figure 1</a></footer>
+</section>
+<section id="s301" class="slide level2 slide301 wide nonlinear-block">
+<h2>Нелинейные проекции</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><p>Чтобы увидеть больше, иногда приходится исказить геометрию пространства.</p></div><div class="visual"><div class="nonlinear-images"><figure><img src="assets/nonlinear/pinhole.jpg" alt="Комната, вид обычной камеры"><figcaption>Обычная камера</figcaption></figure><span class="transform-arrow">→</span><figure><img src="assets/nonlinear/fisheye-180.jpg" alt="Та же комната, fisheye 180 градусов"><figcaption>Fisheye, 180°</figcaption></figure></div></div></div>
+<footer>Обе камеры отображают 3D-сцену в 2D. Перспективная камера тоже нелинейна в декартовых координатах. Больше угол обзора — сильнее искажения.<br><a href="https://web.cs.wpi.edu/~emmanuel/courses/cs563/S10/talks/wk4_p2_joe_nonlinear_projections.pdf">Joe Miller · Nonlinear Projections · WPI · PDF, страница 10</a></footer>
+</section>
+<section id="s801" class="slide level2 slide801 wide cartography-slide">
+<h2>Нелинейные проекции</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><p>Разные способы перенести круговой обзор на плоскость.</p></div><div class="visual"><div class="panorama-examples"><figure><h3>Цилиндрическая проекция</h3><img src="assets/cartography/cylindrical-panorama.jpg" alt="Круговая панорама площади с Триумфальной аркой"><figcaption>Панорама развёрнута в прямоугольник.</figcaption></figure><figure><h3>Сферическая проекция</h3><img src="assets/cartography/spherical-panorama.jpeg" alt="Сферическая панорама в виде маленькой планеты с аркой"><figcaption>Сферическая панорама в виде «маленькой планеты».</figcaption></figure></div></div></div>
+<footer><a href="https://paulbourke.net/panorama/sphere2pano/sample_s.jpg">Paul Bourke · пример панорамы</a> · <a href="https://artistwaves.com/wp-content/uploads/2017/05/263ef-1rh1-8eo_ua7thuhj7akj2a.jpeg">Artist Waves · «маленькая планета»</a></footer>
+</section>
+<section id="s39" class="slide level2 slide39 wide">
+<h2>А если научить нейросеть сжимать данные?</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><p>Как и в PCA, оцениваем ошибку восстановления. Но кодировщик и декодировщик могут быть нелинейными.</p>
+<p>Кодировщик сжимает x в короткий код z. Декодировщик восстанавливает приближение исходного объекта.</p>
+<p>Обучаем обе части вместе, уменьшая ошибку восстановления.</p></div><div class="visual"><div class="scene " data-scene="39"><canvas width="1450" height="480" role="img" aria-label="А если научить нейросеть сжимать данные?"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div><div class="formula ae-loss" data-tex="\mathcal L=\frac1n\sum_i\|x_i-\hat x_i\|^2"></div></div></div>
+<footer>Схема автоэнкодера. Декодировщик предсказывает 64 значения яркости.<br><a href="https://www.igb.uci.edu/~pfbaldi/publications/journals/1989/NN_and_PCA.pdf">Baldi &amp; Hornik · Neural Networks and PCA, 1989</a></footer>
+</section>
+<section id="s401" class="slide level2 slide401 wide sklearn-block">
+<h2>PCA и TruncatedSVD</h2>
+<div class="part">Приложение · PCA и TruncatedSVD</div>
+<div class="composition"><div class="copy"><p>Сингулярное разложение (SVD) даёт низкоранговое приближение матрицы.</p></div><div class="visual"><div class="scene sklearn-lab" data-sklearn="401"><canvas width="1450" height="470" aria-label="Сравнение PCA и TruncatedSVD"></canvas><div class="sklearn-formula"></div><div class="lab-controls"></div><output></output></div></div></div>
+<footer>Обычный PCA без whitening. Vₖ вычисляется отдельно по X или X<sub>c</sub>: направления могут различаться. PCA может вычисляться и через ковариационную матрицу.<br><a href="https://scikit-learn.org/stable/modules/decomposition.html">scikit-learn · Декомпозиции и LSA</a></footer>
+</section>
+<section id="s402" class="slide level2 slide402 wide sklearn-block">
+<h2>Зачем центрировать данные?</h2>
+<div class="part">Приложение · PCA и TruncatedSVD</div>
+<div class="composition"><div class="copy"><p>PCA ищет подпространство через среднюю точку.</p><p>TruncatedSVD ищет подпространство через начало координат.</p></div><div class="visual"><div class="scene sklearn-lab" data-sklearn="402"><canvas width="1450" height="470" aria-label="Сравнение PCA и TruncatedSVD"></canvas><div class="sklearn-formula"></div><div class="lab-controls"></div><output></output></div></div></div>
+<footer>Одни и те же 40 точек, одинаковые масштабы осей. Сдвиг меняет XᵀX, но сохраняет ковариационную матрицу.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.TruncatedSVD.html">scikit-learn · PCA и TruncatedSVD</a></footer>
+</section>
+<section id="s403" class="slide level2 slide403 wide sklearn-block">
+<h2>Понижение размерности разреженных данных</h2>
+<div class="part">Приложение · PCA и TruncatedSVD</div>
+<div class="composition"><div class="copy"><p>В Bag of Words и TF-IDF большинство признаков равно нулю.</p><p>Явное центрирование может уничтожить разреженность.</p></div><div class="visual"><div class="scene sklearn-lab" data-sklearn="403"><canvas width="1450" height="470" aria-label="Сравнение PCA и TruncatedSVD"></canvas><div class="sklearn-formula"></div><div class="lab-controls"></div><output></output></div></div></div>
+<footer>Учебная матрица частот слов. Некоторые решатели PCA поддерживают sparse-вход; здесь показана проблема явного вычитания среднего.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">scikit-learn · PCA: sparse-вход</a></footer>
+</section>
+<section id="s404" class="slide level2 slide404 sklearn-code">
+<h2>TruncatedSVD в sklearn</h2>
+<div class="part">Приложение · PCA и TruncatedSVD</div>
+<div class="composition"><div class="copy"><pre class="python-example"><code>from sklearn.decomposition import TruncatedSVD
+
+svd = TruncatedSVD(
+    n_components=100,
+    algorithm="randomized",
+    n_iter=5,
+    random_state=42,
+)
+
+Z_train = svd.fit_transform(X_train)
+Z_val = svd.transform(X_val)</code></pre><p class="code-shapes">X_train: n_train × 50 000<br>Z_train: n_train × 100</p><p class="svd-assumption">50 000 — условный размер словаря.<br>X_train и X_val — разреженные TF-IDF одного векторизатора, обученного на train. Размеры данных позволяют выделить 100 компонент.</p></div><div class="visual"><div class="parameter-list"><p><code>n_components=100</code><br>Число новых координат. Только целое число.</p><p><code>algorithm="randomized"</code><br>Приближённое SVD. Альтернатива: <code>"arpack"</code>.</p><p><code>n_iter=5</code><br>Число степенных итераций для randomized SVD: точность и время вычисления.</p><p><code>random_state=42</code><br>Воспроизводимость случайных вычислений.</p><p><code>fit_transform</code><br>Находит направления и преобразует train.</p><p><code>transform</code><br>Применяет найденное преобразование к новым объектам.</p><p class="parameter-caution">TruncatedSVD не центрирует и не стандартизирует данные.</p></div></div></div>
+<footer>Для текстовых матриц это Latent Semantic Analysis (LSA). Результат transform — плотный массив.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.TruncatedSVD.html">scikit-learn · TruncatedSVD: параметры и методы</a></footer>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="lecture_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="lecture_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="lecture_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="lecture_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="lecture_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="lecture_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="lecture_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="lecture_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="lecture_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 3.5e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script src="vendor/katex/katex.min.js"></script>
+    <script src="data.js"></script>
+    <script src="scenes.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script src="pca3d-data.js"></script>
+    <script src="assets/fish/textures.js"></script>
+    <script src="projection-data.js"></script>
+    <script src="linear-block.js"></script>
+    <script src="fish-block.js"></script>
+    <script src="nonlinear-data.js"></script>
+    <script src="nonlinear-block.js"></script>
+    <script src="sklearn-data.js"></script>
+    <script src="sklearn-block.js"></script>
+    <script src="projection-matrix.js"></script>
+    <script src="pca-math-data.js"></script>
+    <script src="pca-math.js"></script>
+    <script src="pca-variants.js"></script>
+    <script src="spread-block.js"></script>
+    <script src="digits-lab-data.js"></script>
+    <script src="digits-lab.js"></script>
+    <script src="noise-lab-data.js"></script>
+    <script src="noise-lab.js"></script>
+    <script src="assets/cartography/earth-texture.js"></script>
+    <script src="cartography.js"></script>
+    <script src="nonlinear-story-data.js"></script>
+    <script src="nonlinear-story.js"></script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Скопировано");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Скопировано");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

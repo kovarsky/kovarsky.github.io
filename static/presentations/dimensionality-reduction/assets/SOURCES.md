@@ -73,13 +73,16 @@ Three.js 0.160.1 включена локально; лицензия MIT — `ve
   SHA-256 архива — в `nonlinear-story-manifest.json`.
 - `nonlinear-story/distances-k{2,8,50}.png`: вычисленные матрицы кратчайших
   расстояний по графу 650 точек Swiss roll. Созданы `build_nonlinear_story_data.py`.
-- Схемы метро построены по одному фрагменту линий Victoria и Bakerloo.
-  Координаты: [TfL Victoria StopPoints](https://api.tfl.gov.uk/Line/victoria/StopPoints),
-  [TfL Bakerloo StopPoints](https://api.tfl.gov.uk/Line/bakerloo/StopPoints).
-  Порядок станций: [TfL Tube Map](https://content.tfl.gov.uk/standard-tube-map.pdf).
-  Географический вид — локальная плоская аппроксимация координат с поправкой
-  на cos(широты); схема нарисована специально для сравнения и сохраняет
-  тот же порядок станций и пересадку Oxford Circus.
+- `nonlinear-story/moscow-metro-geographical.svg`: готовая географическая карта
+  всей сети московского метро, Sameboat и Crimson Hades, на основе OpenStreetMap.
+  [Источник](https://commons.wikimedia.org/wiki/File:Moscow_metro_lines_geographical.svg),
+  [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- `nonlinear-story/moscow-metro-schematic.png`: готовая полная схема метро,
+  МЦК и МЦД, ГУП «Московский метрополитен», август 2026.
+  [Источник](https://commons.wikimedia.org/wiki/File:Moscow_Metro_map_(august_2026).png),
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+  Обе карты сохранены целиком без изменений; редакции сети различаются.
+
 - Головоломка t-SNE воспроизводит вычислительную идею
   [Wattenberg, Viégas, Johnson, How to Use t-SNE Effectively (2016)](https://distill.pub/2016/misread-tsne/).
   Использованы собственные вычисления по фиксированным синтетическим данным.
@@ -100,3 +103,13 @@ Three.js 0.160.1 включена локально; лицензия MIT — `ve
   3D UMAP-визуализация активности 149 grid cells модуля R2 в открытой арене;
   цвет кодирует первую главную компоненту. Внутренняя размерность тора — 2.
   `gardner-video1-poster.jpg` — кадр на 8-й секунде.
+
+## Isomap и локальное соседство t-SNE
+
+`neighbor-lesson/geodesic-k2.png`, `geodesic-k10.png`, `geodesic-k80.png` —
+собственные тепловые карты всех попарных кратчайших расстояний в существующем
+графе 800 точек Swiss roll. Общая шкала 0–143,37; серый означает отсутствие пути.
+Генератор: `scripts/build_neighbor_lesson_data.py`. Seed данных: 42.
+Сходства, кадры оптимизации и карты трёх групп также вычислены этим скриптом
+с помощью scikit-learn и сохранены в `neighbor-lesson-data.json` / `.js`.
+Внешние изображения для этого блока не добавлялись.

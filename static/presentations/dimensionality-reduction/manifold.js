@@ -52,12 +52,12 @@ for(const r of document.querySelectorAll('.manifold-lab')){
     comparison(true);message='Везде Isomap с 10 соседями. Эталон — известные внутренние координаты; алгоритмы их не получают.';
    }else{
     const graph=id===920;
-    coords=cloud(c,W.points,graph?[15,50,720,420]:[20,0,940,470],s,{pair:true,target:b,surface:!graph,direct:!graph,geo:!graph,edges:graph,route:graph});
+    coords=cloud(c,W.points,graph?[15,50,720,420]:[20,0,940,470],s,{pair:true,target:b,surface:!graph,direct:!graph,geo:!graph,directColor:'#c43c40',geoColor:'#267caa',edges:graph,route:graph});
     if(!graph){
-     text(c,'Напрямик в 3D',1020,80,24,C.orange,'left');text(c,fmt(direct),1020,125,43,C.orange,'left');
-     text(c,'По поверхности',1020,225,24,C.teal,'left');text(c,fmt(surface),1020,270,43,C.teal,'left');
+     text(c,'Евклидово расстояние',1020,80,24,'#c43c40','left');text(c,fmt(direct),1020,125,43,'#c43c40','left');
+     text(c,'Геодезическое расстояние',1020,225,24,'#267caa','left');text(c,fmt(surface),1020,270,43,'#267caa','left');
      words(c,'Внутреннее расстояние может быть гораздо больше.',1020,375,385,24);
-     message='Вращайте облако. Нажмите на точку, чтобы выбрать B; точка A остаётся фиксированной.';
+     message='Как вычислить расстояние вдоль поверхности, если у нас есть только отдельные точки?';
     }else{
      text(c,'Граф ближайших соседей и путь A → B',375,22,25);
      if(s.mode==='isomap'){

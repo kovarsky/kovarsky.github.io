@@ -47,7 +47,7 @@ for(const root of document.querySelectorAll('[data-pca-math]')){
   control.querySelector('[data-action=next]').onclick=()=>{root.state.step=Math.min(maxStep,root.state.step+1);render();};control.querySelector('[data-action=reset]').onclick=()=>{root.state={step:0,angle:best+45};render();};control.querySelector('input').oninput=e=>{root.state.angle=+e.target.value;render();};root.render=render;render();
  }else{
   clear(c,1450,290);const labels=['Исходное облако','Центрирование','Главные оси','Проекция: k = 1'];
-  labels.forEach((label,j)=>{const cx=175+j*365,to=grid(c,cx,145,30,4.8,3.2);text(c,label,cx,18,23);if(j<3){const data=j===0?P.map(p=>p.map((x,i)=>x+D.shift[i])):P;cloud(c,to,data);if(j===0){point(c,to(D.shift),C.orange,5);const q=to(D.shift);text(c,'μ',q[0]+12,q[1]-12,21,C.orange);}if(j===2)D.axes.forEach((v,i)=>axis(c,to,v,i?C.purple:C.teal,i?2.1:4.0));}else{c.globalAlpha=.25;P.forEach(p=>point(c,to([dot(p,D.axes[0]),0]),C.teal,2.3));c.globalAlpha=1;text(c,'z',cx+145,145,20,C.teal);}if(j<3)arrow(c,[cx+155,145],[cx+199,145],C.teal,2);});
+  labels.forEach((label,j)=>{const cx=175+j*365,to=grid(c,cx,145,30,4.8,3.2);text(c,label,cx,18,23);if(j<3){const data=j===0?P.map(p=>p.map((x,i)=>x+D.shift[i])):P;cloud(c,to,data);if(j===0){point(c,to(D.shift),C.orange,5);const q=to(D.shift);text(c,'x̄',q[0]+12,q[1]-12,21,C.orange);}if(j===2)D.axes.forEach((v,i)=>axis(c,to,v,i?C.purple:C.teal,i?2.1:4.0));}else{c.globalAlpha=.25;P.forEach(p=>point(c,to([dot(p,D.axes[0]),0]),C.teal,2.3));c.globalAlpha=1;text(c,'z',cx+145,145,20,C.teal);}if(j<3)arrow(c,[cx+155,145],[cx+199,145],C.teal,2);});
   root.result={points:P,raw:P.map(p=>p.map((x,i)=>x+D.shift[i])),centered:P,axes:D.axes,projection:P.map(p=>dot(p,D.axes[0]))};
  }
  root.dataset.ready='true';

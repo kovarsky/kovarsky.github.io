@@ -239,39 +239,51 @@
 <footer>3000 фиксированных точек, равномерно по площади поверхности; seed = 42. Цвет и размер точек не кодируют глубину.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Модель повёрнута и равномерно масштабирована.</footer>
 </section>
 <section id="s702" class="slide level2 slide702 wide spread-slide">
-<h2>Среднее и дисперсия</h2>
+<h2>Среднее, дисперсия и ковариация</h2>
 <div class="part">Часть II. Линейные проекции и PCA</div>
-<div class="composition"><div class="copy"><div><p>Среднее — центр набора данных.</p><div class="formula" data-tex="\bar x=\frac1n\sum_{i=1}^{n}x_i"></div></div><div><p>Дисперсия — средний квадрат отклонения от среднего.</p><div class="formula" data-tex="\operatorname{Var}(x)=\frac1n\sum_{i=1}^{n}(x_i-\bar x)^2"></div></div></div><div class="visual"><div class="statistics-3d"><div><h3>Среднее в 3D</h3><p>Среднее вычисляем отдельно по каждой координате.</p><div class="formula" data-tex="\boldsymbol\mu=\frac1n\sum_{i=1}^{n}\mathbf x_i=\begin{pmatrix}\bar x\\\bar y\\\bar z\end{pmatrix}"></div><p>Каждый объект — вектор из трёх координат:</p><div class="formula" data-tex="\mathbf x_i=(x_i,\ y_i,\ z_i)^T"></div></div><div><h3>Ковариационная матрица в 3D</h3><div class="formula" data-tex="C=\frac1n\sum_{i=1}^{n}(\mathbf x_i-\boldsymbol\mu)(\mathbf x_i-\boldsymbol\mu)^T"></div><div class="formula" data-tex="C=\begin{pmatrix}\operatorname{Var}(x)&amp;\operatorname{Cov}(x,y)&amp;\operatorname{Cov}(x,z)\\\operatorname{Cov}(y,x)&amp;\operatorname{Var}(y)&amp;\operatorname{Cov}(y,z)\\\operatorname{Cov}(z,x)&amp;\operatorname{Cov}(z,y)&amp;\operatorname{Var}(z)\end{pmatrix}"></div><p>На диагонали — дисперсии. Вне диагонали — ковариации, меры совместной изменчивости пар признаков.</p></div></div></div></div>
-<footer>Во всех формулах делитель n. В 1D ковариационная матрица состоит из одного элемента — дисперсии.</footer>
+<div class="composition"><div class="copy"><div><p>Выборочное среднее — среднее арифметическое наблюдений.</p><div class="formula" data-tex="\bar x=\frac1n\sum_{i=1}^{n}x_i"></div></div><div><p>Эмпирическая дисперсия — средний квадрат отклонения от выборочного среднего.</p><div class="formula" data-tex="\operatorname{Var}_n(x)=\frac1n\sum_{i=1}^{n}(x_i-\bar x)^2"></div></div></div><div class="visual"><div class="statistics-covariance"><div class="formula" data-tex="\operatorname{Cov}_n(x,y)=\frac1n\sum_{i=1}^{n}(x_i-\bar x)(y_i-\bar y)"></div><p>Ковариация характеризует совместную изменчивость двух признаков.</p></div><div class="statistics-3d"><div><h3>Среднее в 3D</h3><div class="formula" data-tex="\bar{\mathbf x}=\frac1n\sum_{i=1}^{n}\mathbf x_i=\begin{pmatrix}\bar x\\\bar y\\\bar z\end{pmatrix}"></div><p>Каждый объект — вектор из трёх координат:</p><div class="formula" data-tex="\mathbf x_i=(x_i,\ y_i,\ z_i)^T"></div></div><div><h3>Ковариационная матрица в 3D</h3><div class="formula" data-tex="C=\frac1n\sum_{i=1}^{n}(\mathbf x_i-\bar{\mathbf x})(\mathbf x_i-\bar{\mathbf x})^T"></div><div class="formula" data-tex="C=\begin{pmatrix}\operatorname{Var}_n(x)&amp;\operatorname{Cov}_n(x,y)&amp;\operatorname{Cov}_n(x,z)\\\operatorname{Cov}_n(y,x)&amp;\operatorname{Var}_n(y)&amp;\operatorname{Cov}_n(y,z)\\\operatorname{Cov}_n(z,x)&amp;\operatorname{Cov}_n(z,y)&amp;\operatorname{Var}_n(z)\end{pmatrix}"></div></div></div><p class="pca-block-transition">Как измерить общий разброс многомерного облака?</p></div></div>
+<footer>Здесь и далее используется нормировка на n. В одномерном случае ковариационная матрица состоит из одного элемента — дисперсии.</footer>
 </section>
 <section id="s703" class="slide level2 slide703 wide spread-slide">
 <h2>Как измерить общий разброс трёхмерного облака?</h2>
 <div class="part">Часть II. Линейные проекции и PCA</div>
-<div class="composition"><div class="copy"><p>Среднее и дисперсию вычисляем по каждой координате.</p><div class="formula" data-tex="\boldsymbol\mu=(\bar x,\bar y,\bar z)"></div></div><div class="visual"><div class="scene spread-lab" data-spread="spatial"><div class="spread-spatial-layout"><canvas width="890" height="470" role="img" aria-label="Рыба в 3D: центр, выделенная точка и три координатных отклонения"></canvas><div class="spread-spatial-explanation"></div></div><div class="lab-controls"><button data-next="">Дисперсии координат</button><button data-center="">Центрировать данные</button><button data-reset="">Сначала</button></div><output class="spread-center-status" aria-live="polite"></output><p class="spread-caption">Перенос меняет положение центра, но сохраняет форму облака, дисперсии и общий разброс.</p></div></div></div>
+<div class="composition"><div class="copy"><p>Среднее и дисперсию вычисляем по каждой координате.</p><div class="formula" data-tex="\bar{\mathbf x}=(\bar x,\bar y,\bar z)^T,\qquad \mathbf x_i^c=\mathbf x_i-\bar{\mathbf x}"></div></div><div class="visual"><div class="scene spread-lab" data-spread="spatial"><div class="spread-spatial-layout"><canvas width="890" height="470" role="img" aria-label="Рыба в 3D: центр, выделенная точка и три координатных отклонения"></canvas><div class="spread-spatial-explanation"></div></div><div class="lab-controls"><button data-next="">Дисперсии координат</button><button data-center="">Центрировать данные</button><button data-reset="">Сначала</button></div><output class="spread-center-status" aria-live="polite"></output><p class="spread-caption">Что произойдёт с общим разбросом и ковариационной матрицей, если повернуть облако?</p></div></div></div>
 <footer>Те же 3000 точек рыбы в 3D. Одинаковый масштаб по осям. Все статистики рассчитаны по точкам с делителем n.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</section>
+<section id="s705" class="slide level2 slide705 wide covariance-rotation-slide">
+<h2>Что происходит с ковариационной матрицей при повороте облака?</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Вращаем центрированное облако относительно фиксированных осей и наблюдаем за его ковариационной матрицей.</p></div><div class="visual"><div class="scene covariance-rotation" data-covariance-rotation="">
+<div class="covariance-rotation-layout"><div><div class="covariance-rotation-view" role="img" aria-label="3000 точек рыбы. Ползунки вращают облако относительно неподвижных осей x, y, z."></div><p class="covariance-rotation-help">Оси неподвижны. Меняются координаты точек.</p></div>
+<div class="covariance-rotation-stats"><h3>Ковариационная матрица C′</h3><div class="rotation-matrix" aria-live="off"></div><div class="rotation-variance-bar"></div><div class="rotation-variance-values"></div><div class="rotation-trace-sum"></div><p class="rotation-numerical-status" aria-live="polite"></p></div></div>
+<div class="lab-controls"><label>Поворот x <input type="range" min="-180" max="180" step="1" value="0" data-axis="0"><output>0°</output></label><label>y <input type="range" min="-180" max="180" step="1" value="0" data-axis="1"><output>0°</output></label><label>z <input type="range" min="-180" max="180" step="1" value="0" data-axis="2"><output>0°</output></label></div>
+<div class="lab-controls rotation-steps"><button data-reveal="">Что сохраняется?</button><button data-diagonalize="" hidden="">Диагонализовать</button><button data-reset="">Сначала</button></div>
+<div class="rotation-explanation"><div data-rotation-intro=""><p>Поверните облако несколько раз. Что происходит с суммой диагональных элементов?</p></div><div data-trace-explanation="" hidden=""><p><strong>След матрицы — сумма её диагональных элементов.</strong></p><div class="formula" data-tex="\operatorname{tr}(C)=C_{11}+C_{22}+C_{33}=\operatorname{Var}_n(x)+\operatorname{Var}_n(y)+\operatorname{Var}_n(z)=D"></div><p>След равен общему разбросу и не меняется: поворот сохраняет расстояния от точек до центра.</p></div><div data-diagonal-explanation="" hidden=""><p class="rotation-challenge">Можно ли повернуть облако так, чтобы все внедиагональные элементы стали равны нулю?</p><p>Попробуйте подобрать углы вручную, затем нажмите «Диагонализовать».</p></div></div>
+</div></div></div>
+<footer>Активный поворот: C′ = RCRᵀ, RᵀR = I, det R = +1. Те же 3000 точек рыбы; делитель n.<br>Для диагонализации R = Vᵀ, где столбцы V — собственные векторы. Округление применяется только при отображении.</footer>
+</section>
+<section id="s506" class="slide level2 slide506 wide pca-math-slide">
+<h2>Главные компоненты</h2>
+<div class="part">Часть II. Линейные проекции и PCA</div>
+<div class="composition"><div class="copy"><p>Ковариационная матрица симметрична: её можно диагонализовать ортогональным преобразованием.</p><p>Нужную систему координат задают собственные векторы ковариационной матрицы.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="components3d"><div class="pca-components-layout"><div class="pca-covariance"><div class="pca-spectral-matrices"><div class="pca-spatial-cov-values"></div><div class="pca-diagonal-values"></div></div><div class="pca-spatial-cov-formula"></div><div class="formula" data-tex="C=V\Lambda V^T,\qquad\boxed{V^TCV=\Lambda}"></div><p>Столбцы V — ортонормированные собственные векторы. Λ — диагональная матрица собственных значений.</p><p>Векторы задают новые оси — главные направления PCA. Значения λ — дисперсии вдоль этих осей.</p><div class="formula" data-tex="\lambda_1\geq\lambda_2\geq\lambda_3\geq0"></div></div><div><div class="pca-spatial-components" tabindex="0" role="img" aria-label="Облако рыбы и три главные оси. Вращайте вид мышью или стрелками."></div><div class="pca-spatial-eigen-values"></div></div></div><p class="pca-spatial-retained"></p><p class="pca-block-transition">Какие две из трёх новых координат следует оставить?</p></div></div></div>
+<footer>Те же 3000 точек в 3D. C и λ рассчитаны с делителем n. Мышь вращает вид; направления главных компонент относительно рыбы не меняются.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </section>
 <section id="s505" class="slide level2 slide505 wide pca-math-slide">
 <h2>Максимум сохранённого разброса</h2>
 <div class="part">Часть II. Линейные проекции и PCA</div>
-<div class="composition"><div class="copy"><p>Поворот ортонормированных осей сохраняет общий разброс, но перераспределяет его между координатами.</p><p><strong>Ищем плоскость, сохраняющую максимальную сумму двух дисперсий.</strong></p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="variance3d"><div class="pca-spatial-head"><span>Плоскость поперёк рыбы</span><span>Плоскость вдоль рыбы</span></div><div class="pca-spatial-compare" tabindex="0" role="img" aria-label="Две плоскости проекции одного трёхмерного облака. Вращайте вид мышью или стрелками."></div><canvas class="pca-spatial-projections" width="1450" height="190" role="img" aria-label="Две двумерные проекции в одинаковом масштабе"></canvas><div class="pca-spatial-values"></div><div class="pca-spatial-bars"></div><div class="pca-spatial-formula"></div><p class="pca-spatial-help">Мышь вращает оба 3D-вида. Плоскости и результаты проекции остаются теми же.</p></div></div></div>
+<div class="composition"><div class="copy"><p>В базисе главных компонент дисперсии координат равны собственным значениям ковариационной матрицы.</p><p>Для перехода 3D → 2D сохраняем два направления с наибольшими собственными значениями.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="variance3d"><div class="pca-spatial-head"><span>PC₂ и PC₃: поперёк рыбы</span><span>PC₁ и PC₂: вдоль рыбы</span></div><div class="pca-spatial-compare" tabindex="0" role="img" aria-label="Две плоскости проекции одного трёхмерного облака. Вращайте вид мышью или стрелками."></div><canvas class="pca-spatial-projections" width="1450" height="190" role="img" aria-label="Две двумерные проекции в одинаковом масштабе"></canvas><div class="pca-spatial-values"></div><div class="pca-spatial-bars"></div><div class="pca-spatial-formula"></div><p class="pca-spatial-help">Мышь вращает оба 3D-вида. Плоскости и результаты проекции остаются теми же.</p><div class="pca-optimality fragment"><p>В главном базисе возьмём единичное направление w = (a, b, c)ᵀ.</p><div class="formula" data-tex="\operatorname{Var}_n(\mathbf w^T\mathbf z)=a^2\lambda_1+b^2\lambda_2+c^2\lambda_3,\qquad a^2+b^2+c^2=1"></div><p>Это взвешенное среднее собственных значений. Минимум — λ₃, вдоль PC₃.</p><p><strong>Чтобы сохранить максимум разброса на плоскости, отбрасываем направление минимальной дисперсии.</strong></p></div><p class="pca-block-transition">Почему максимум сохранённого разброса даёт наилучшее восстановление?</p></div></div></div>
 <footer>Одно центрированное 3D-облако: 3000 точек. Сохранённая дисперсия = Var(z₁) + Var(z₂). Делитель n; одинаковые масштабы двух карт.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </section>
 <section id="s503" class="slide level2 slide503 wide pca-math-slide">
 <h2>Максимум дисперсии = минимум ошибки</h2>
 <div class="part">Часть II. Линейные проекции и PCA</div>
-<div class="composition"><div class="copy"><p>После проекции восстанавливаем всё облако по сохранённым координатам.</p><p>Квадратичная ошибка — квадрат расстояния до восстановленной точки.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="cloudproof"><canvas class="pca-cloud-proof" width="1450" height="340" role="img" aria-label="Облако рыбы, восстановленные точки и ошибки ортогональной проекции"></canvas><div class="pca-cloud-identity"></div><div class="pca-proof-bar"></div><div class="pca-proof-conclusion"></div><div class="lab-controls"></div></div></div></div>
+<div class="composition"><div class="copy"><p>После проекции восстанавливаем всё облако по сохранённым координатам.</p><p>Квадратичная ошибка — квадрат расстояния до восстановленной точки.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="cloudproof"><canvas class="pca-cloud-proof" width="1450" height="340" role="img" aria-label="Облако рыбы, восстановленные точки и ошибки ортогональной проекции"></canvas><div class="pca-cloud-identity"></div><div class="pca-proof-bar"></div><div class="pca-proof-conclusion"></div><div class="lab-controls"></div><div class="pca-eigen-proof fragment"><p>Для ортогональной проекции 3D → 2D на первые две главные компоненты:</p><div class="formula" data-tex="\underbrace{\lambda_1+\lambda_2+\lambda_3}_{\text{Общий разброс}}=\underbrace{\lambda_1+\lambda_2}_{\text{Сохранённый разброс}}+\underbrace{\lambda_3}_{\text{Ошибка восстановления}}"></div><p>Максимум сохранённой дисперсии ⇔ минимум среднеквадратичной ошибки.</p></div></div></div></div>
 <footer>Схема 2D → 1D показывает тот же прямоугольный треугольник, что проекция 3D → 2D на плоскость. Данные центрированы; делитель n.<br>Оптимальность — среди ортогональных проекций заданной размерности. <a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
-</section>
-<section id="s506" class="slide level2 slide506 wide pca-math-slide">
-<h2>Как найти главные направления изменчивости?</h2>
-<div class="part">Часть II. Линейные проекции и PCA</div>
-<div class="composition"><div class="copy"><p>Линейная алгебра даёт готовое решение: собственные векторы ковариационной матрицы.</p><p>Для перехода 3D → 2D выбираем два направления с наибольшими собственными значениями.</p></div><div class="visual"><div class="scene pca-variant" data-pca-variant="components3d"><div class="pca-components-layout"><div class="pca-covariance"><div class="pca-spatial-cov-formula"></div><div class="pca-spatial-cov-values"></div><p><strong>Математический факт</strong><br>Собственные векторы C задают направления главных компонент; при единичной длине векторов собственные значения равны дисперсиям вдоль этих направлений.</p><div class="formula" data-tex="C\mathbf v_i=\lambda_i\mathbf v_i,\quad \|\mathbf v_i\|=1"></div><p class="pca-eigen-legend">vᵢ — направление · λᵢ — дисперсия</p><div class="formula" data-tex="\lambda_1\geq\lambda_2\geq\lambda_3"></div></div><div><div class="pca-spatial-components" tabindex="0" role="img" aria-label="Облако рыбы и три главные оси. Вращайте вид мышью или стрелками."></div><div class="pca-spatial-eigen-values"></div></div></div><p class="pca-spatial-retained"></p><div class="pca-eigen-identity"><div class="formula" data-tex="\underbrace{\lambda_1+\lambda_2+\lambda_3}_{\text{Общий разброс}}\qquad=\qquad\underbrace{\lambda_1+\lambda_2}_{\text{Сохранённый разброс}}\qquad+\qquad\underbrace{\lambda_3}_{\text{Ошибка восстановления}}"></div></div></div></div></div>
-<footer>Те же 3000 точек в 3D. C и λ рассчитаны с делителем n. Мышь вращает вид; направления главных компонент относительно рыбы не меняются.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </section>
 <section id="s504" class="slide level2 slide504 wide pca-math-slide">
 <h2>PCA: от идеи к алгоритму</h2>
 <div class="part">Часть II. Линейные проекции и PCA</div>
-<div class="composition"><div class="copy"></div><div class="visual"><div class="scene pca-math-lab" data-pca-math="algorithm"><ol class="pca-algorithm-steps"><li>Центрируем данные.</li><li>Вычисляем ковариационную матрицу.</li><li>Находим её собственные векторы и собственные значения.</li><li>Выбираем k собственных векторов с наибольшими собственными значениями.</li><li>Проецируем данные на выбранные оси.</li></ol><canvas width="1450" height="290" role="img" aria-label="Одна рыба: исходные данные, центрирование, главные оси, проекция"></canvas><div class="pca-transform-formulas"><div class="formula" data-tex="\mathbf z=W(\mathbf x-\boldsymbol\mu),\qquad\hat{\mathbf x}=\boldsymbol\mu+W^T\mathbf z"></div><p>Строки W — выбранные ортонормированные главные направления. Обычный PCA без whitening.</p></div><div class="pca-retained-formula"><span>Какую долю исходного разброса сохранили?</span><div class="formula" data-tex="r_k=\frac{\sum_{i=1}^{k}\lambda_i}{\sum_{i=1}^{d}\lambda_i}"></div></div><p class="pca-summary">PCA — метод линейного понижения размерности, сохраняющий направления наибольшей дисперсии.</p><div class="pca-equivalence"><span>Максимум сохранённой дисперсии</span><span>⇔</span><span>Минимум среднеквадратичной ошибки</span></div></div></div></div>
+<div class="composition"><div class="copy"></div><div class="visual"><div class="scene pca-math-lab" data-pca-math="algorithm"><ol class="pca-algorithm-steps"><li>Центрируем данные.</li><li>Вычисляем ковариационную матрицу.</li><li>Находим её собственные векторы и собственные значения.</li><li>Выбираем k собственных векторов с наибольшими собственными значениями.</li><li>Проецируем данные на выбранные оси.</li></ol><canvas width="1450" height="290" role="img" aria-label="Одна рыба: исходные данные, центрирование, главные оси, проекция"></canvas><div class="pca-transform-formulas"><div class="formula" data-tex="\mathbf z=W(\mathbf x-\bar{\mathbf x}),\qquad\hat{\mathbf x}=\bar{\mathbf x}+W^T\mathbf z,\qquad W=V_k^T"></div><p>W = Vₖᵀ; столбцы Vₖ — первые k собственных векторов. Обычный PCA без whitening.</p></div><div class="pca-retained-formula"><span>Какую долю исходного разброса сохранили?</span><div class="formula" data-tex="r_k=\frac{\sum_{j=1}^{k}\lambda_j}{\sum_{j=1}^{d}\lambda_j}"></div></div><p class="pca-summary">PCA переводит данные в главные координаты, где ковариационная матрица диагональна, и сохраняет направления наибольшей дисперсии.</p><div class="pca-equivalence"><span>Максимум сохранённой дисперсии</span><span>⇔</span><span>Минимум среднеквадратичной ошибки</span></div></div></div></div>
 <footer>Оптимальность — среди ортогональных линейных проекций заданной размерности для центрированных данных. На схеме k = 1.<br><a href="https://sketchfab.com/3d-models/bream-fish-dorade-royale-a3d0e1a597794a9bb74739a13cfc8b77">Bream Fish (Dorade Royale)</a> · <a href="https://sketchfab.com/VapTor">BlueMesh</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </section>
 <section id="s1003" class="slide level2 section-divider">
@@ -424,34 +436,119 @@ y_pred = model.predict(X_test)</code></pre></div></div><div class="digits-split"
 <footer>Те же 800 точек. PCA(n_components=2, svd_solver="full") получает только 3D-координаты. Эталон — известные (u, v), а не результат обучения.</footer>
 </section>
 <section id="s919" class="slide level2 slide919 wide manifold-slide">
-<h2>Расстояние напрямик и вдоль поверхности</h2>
+<h2>А что, если измерять расстояния иначе?</h2>
 <div class="part">Часть IV. Нелинейные методы понижения размерности</div>
-<div class="composition"><div class="copy"><p>Две точки могут быть близки в пространстве, но далеки при движении по поверхности.<br><strong>Геодезическое расстояние</strong> — длина кратчайшего пути вдоль поверхности.</p></div><div class="visual"><div class="scene manifold-lab" data-manifold="919"><canvas width="1450" height="510" aria-label="Прямой отрезок и кратчайший путь по поверхности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<div class="composition"><div class="copy"><p>Если данные расположены на изогнутой поверхности, расстояние по прямой может плохо отражать расстояние вдоль неё.<br>Попробуем учитывать внутреннюю геометрию данных.</p></div><div class="visual"><div class="scene manifold-lab" data-manifold="919"><canvas width="1450" height="510" aria-label="Прямой отрезок и кратчайший путь по поверхности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
 <footer>Тот же Swiss roll: 800 точек, seed=42. Точный путь вычислен по известной геометрии; в следующем шаге будем приближать его по соседям.</footer>
 </section>
-<section id="s920" class="slide level2 slide920 wide manifold-slide">
-<h2>Isomap: восстанавливаем внутреннюю геометрию</h2>
+<section id="s920" class="slide level2 slide920 wide manifold-slide neighbor-lesson-slide">
+<h2>Isomap: строим граф ближайших соседей</h2>
 <div class="part">Часть IV. Нелинейные методы понижения размерности</div>
-<div class="composition"><div class="copy"><p>Соединяем ближайших соседей → приближаем геодезические расстояния путями по графу →<br>подбираем новые координаты, стараясь сохранить эти расстояния.</p></div><div class="visual"><div class="scene manifold-lab" data-manifold="920"><canvas width="1450" height="560" aria-label="Граф соседей, кратчайшие пути и Isomap"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
-<footer>Те же 800 точек, seed=42. Isomap получает только 3D-координаты; граф симметризован. Несвязные компоненты не соединяем искусственно.<br>Сравнение поверхностей: 10 соседей; поворот, отражение и перенос карты не являются ошибками. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a></footer>
+<div class="composition"><div class="copy"><ol class="lesson-steps"><li>Для каждой точки найдём k ближайших соседей.</li><li>Соединим соседние точки рёбрами.</li><li>Вес ребра — расстояние между точками.</li></ol></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="920"><canvas width="1450" height="500" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Тот же Swiss roll: 800 точек, seed=42. Симметризованный граф; k = 2, 10, 80. Между несвязными компонентами пути нет.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a></footer>
+</section>
+<section id="s921" class="slide level2 slide921 neighbor-lesson-slide wide">
+<h2>Isomap: измеряем расстояния по графу</h2>
+<div class="part">Часть IV. Нелинейные методы понижения размерности</div>
+<div class="composition"><div class="copy"><p>Расстояние между точками — длина кратчайшего пути по графу.</p><p>Так мы приближаем расстояния вдоль поверхности, даже не зная её формы.</p></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="921"><canvas width="1450" height="470" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output><p class="lesson-caption">Теперь вместо исходных координат у нас есть расстояния между всеми объектами.</p></div></div></div>
+<footer>Тот же Swiss roll: 800 точек, seed=42. Симметризованный граф; k = 2, 10, 80. Между несвязными компонентами пути нет.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a></footer>
+</section>
+<section id="s922" class="slide level2 slide922 neighbor-lesson-slide wide">
+<h2>Isomap: восстанавливаем координаты по расстояниям</h2>
+<div class="part">Часть IV. Нелинейные методы понижения размерности</div>
+<div class="composition"><div class="copy"><p>Забудем исходные координаты. Расположим точки на плоскости так, чтобы расстояния были близки к расстояниям по графу.</p><div class="formula" data-tex="\|\mathbf y_i-\mathbf y_j\|\approx D_{ij}"></div></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="922"><canvas width="1450" height="460" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output><p class="lesson-caption">Isomap старается сохранить внутреннюю геометрию поверхности.</p></div></div></div>
+<footer>Тот же Swiss roll: 800 точек, seed=42. Симметризованный граф; k = 2, 10, 80. Между несвязными компонентами пути нет.<br>Dᵢⱼ — расстояние по графу; yᵢ, yⱼ — новые координаты. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a></footer>
 </section>
 <section id="s907" class="slide level2 slide907 wide nonlinear-story-slide">
+<h2>А обязательно ли сохранять все расстояния?</h2>
+<div class="part">Часть IV. Нелинейные методы понижения размерности</div>
+<div class="composition"><div class="copy"><p>Схема искажает расстояния и направления, но сохраняет связи между станциями.</p></div><div class="visual"><div class="moscow-full-maps"><figure><figcaption>Географическая карта</figcaption><img src="assets/nonlinear-story/moscow-metro-geographical.svg" alt="Полная сеть московского метро с географическим расположением линий на карте Москвы"></figure><figure><figcaption>Схема метро</figcaption><img src="assets/nonlinear-story/moscow-metro-schematic.png" alt="Готовая полная схема Московского метрополитена, МЦК и МЦД"></figure></div><p class="metro-maps-question">Можно ли построить подобную схему для многомерных данных?</p></div></div>
+<footer><a href="https://commons.wikimedia.org/wiki/File:Moscow_metro_lines_geographical.svg">Географическая карта: Sameboat, Crimson Hades</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Moscow_Metro_map_(august_2026).png">Схема: ГУП «Московский метрополитен»</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Wikimedia Commons. Исходные изображения без изменений; редакции карт различаются.</footer>
+</section>
+<section id="s932" class="slide level2 slide932 neighbor-lesson-slide wide">
 <h2>t-SNE: сохраняем локальные сходства</h2>
 <div class="part">Часть IV. Нелинейные методы понижения размерности</div>
-<div class="composition"><div class="copy"><p>Для исследования данных часто важнее понять, какие объекты похожи, чем сохранить все расстояния.<br>t-SNE подбирает координаты, стараясь воспроизвести сходства и уделяя особое внимание близким парам.</p></div><div class="visual"><div class="scene story-lab" data-story="907"><canvas width="1450" height="510" aria-label="А обязательно ли сохранять все расстояния?"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
-<footer>Метро: один фрагмент линий Victoria и Bakerloo, Лондон. <a href="https://api.tfl.gov.uk/Line/victoria/StopPoints">Координаты станций · TfL</a> · <a href="https://content.tfl.gov.uk/standard-tube-map.pdf">Порядок станций · TfL</a><br>Схема иллюстрирует выбор информации; t-SNE не гарантирует сохранение топологии сети. <a href="https://www.jmlr.org/papers/v9/vandermaaten08a.html">van der Maaten &amp; Hinton · t-SNE, 2008</a></footer>
+<div class="composition"><div class="copy"><ol class="lesson-steps"><li>Определяем сходство объектов в исходном пространстве.</li><li>Размещаем объекты на плоскости.</li><li>Перемещаем точки, стараясь воспроизвести исходные сходства.</li></ol></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="932"><canvas width="1450" height="430" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output><div class="lesson-force-key"><p><strong>Притяжение:</strong> похожие объекты сближаются.</p><p><strong>Отталкивание:</strong> препятствует слиянию всех точек.</p></div><p class="lesson-caption">Насколько точно такая карта отражает исходную геометрию данных?</p></div></div></div>
+<footer>180 точек в 3D, seed=42. t-SNE: init="random", perplexity=20, method="exact", 1000 итераций. Цвета не передаются алгоритму.<br>Реальные кадры; масштаб карты постоянен. Притяжение и отталкивание — интерпретация оптимизации. Стрелки увеличены для показа. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">scikit-learn · t-SNE</a></footer>
 </section>
-<section id="s908" class="slide level2 slide908 wide nonlinear-story-slide">
-<h2>Карта t-SNE: что можно из неё узнать?</h2>
+<section id="s933" class="slide level2 slide933 neighbor-lesson-slide wide">
+<h2>t-SNE: красивая карта не обязательно точная</h2>
 <div class="part">Часть IV. Нелинейные методы понижения размерности</div>
-<div class="composition"><div class="copy"><p>Размеры островов, расстояния между ними и число островов нельзя напрямую переносить на исходные данные.<br><strong>t-SNE — метод визуализации, а не алгоритм кластеризации.</strong></p></div><div class="visual"><div class="scene story-lab" data-story="908"><canvas width="1450" height="510" aria-label="Красивая карта — не обязательно точная карта"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
-<footer>Головоломка: 2 × 100 точек; t-SNE perplexity=30, seed=42. <a href="https://distill.pub/2016/misread-tsne/">По идее Wattenberg, Viégas, Johnson · Distill, 2016</a><br>Digits: яркость / 16; perplexity = 5, 30, 100; init=PCA, learning_rate=auto, 1000 итераций, seed=42. Меняется только perplexity.</footer>
+<div class="composition"><div class="copy"><p>t-SNE уделяет внимание локальному сходству объектов, но не гарантирует сохранение глобальной геометрии.</p></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="933"><canvas width="1450" height="400" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output><div class="lesson-questions"><p>Размеры и плотности групп?</p><p>Расстояния между группами?</p><p>Количество обособленных групп?</p></div><div class="lesson-limits-conclusion" hidden=""><p>Размеры, плотности и расстояния между группами могут не соответствовать исходным данным.</p><p><strong>Обособленные группы на карте t-SNE ещё не доказывают существование отдельных кластеров в исходном пространстве.</strong></p></div></div></div></div>
+<footer>Три гауссовы группы по 80 точек, seed данных=42. Переход 2D → 2D; меняется только random_state t-SNE: 0, 42, 99.<br>perplexity=30, init="random", method="exact", learning_rate="auto", max_iter=1000. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">scikit-learn · t-SNE</a></footer>
 </section>
 <section id="s909" class="slide level2 slide909 wide nonlinear-story-slide">
 <h2>UMAP: сохраняем структуру соседства</h2>
 <div class="part">Часть IV. Нелинейные методы понижения размерности</div>
-<div class="composition"><div class="copy"><p>UMAP строит взвешенный граф ближайших соседей.<br>Затем подбирает низкоразмерное представление, согласованное со структурой этих связей.</p></div><div class="visual"><div class="scene story-lab" data-story="909"><canvas width="1450" height="510" aria-label="UMAP: карта соседства"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<div class="composition"><div class="copy"><p>Строим взвешенный граф ближайших соседей.<br>Размещаем объекты в пространстве меньшей размерности, стараясь воспроизвести структуру этих связей.</p></div><div class="visual"><div class="scene story-lab" data-story="909"><canvas width="1450" height="510" aria-label="UMAP: карта соседства"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
 <footer>Digits: яркость / 16; n_neighbors = 5, 15, 50; min_dist=0,1, metric=euclidean, 500 эпох, init=spectral, seed=42. <a href="https://umap-learn.readthedocs.io/en/latest/parameters.html">umap-learn · параметры</a> · <a href="https://umap-learn.readthedocs.io/en/latest/transform.html">transform</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">sklearn · TSNE</a></footer>
+</section>
+<section id="s911" class="slide level2 slide911 wide nonlinear-story-slide neighbor-lesson-slide">
+<h2>Что именно мы стараемся сохранить?</h2>
+<div class="part">Часть IV. Нелинейные методы понижения размерности</div>
+<div class="composition"><div class="copy"></div><div class="visual">
+<table class="lesson-targets caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">PCA</th>
+<th data-quarto-table-cell-role="th">Isomap</th>
+<th data-quarto-table-cell-role="th">t-SNE</th>
+<th data-quarto-table-cell-role="th">UMAP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Дисперсию</td>
+<td>Приближённые геодезические расстояния</td>
+<td>Локальные вероятностные сходства</td>
+<td>Структуру взвешенного графа соседства</td>
+</tr>
+</tbody>
+</table>
+<div class="scene neighbor-lesson" data-lesson="911"><canvas width="1450" height="230" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div>
+<table class="lesson-comparison caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">PCA</th>
+<th data-quarto-table-cell-role="th">Isomap</th>
+<th data-quarto-table-cell-role="th">t-SNE</th>
+<th data-quarto-table-cell-role="th">UMAP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Линейный метод</td>
+<td>Да</td>
+<td>Нет</td>
+<td>Нет</td>
+<td>Нет</td>
+</tr>
+<tr class="even">
+<td>Приоритет</td>
+<td>Дисперсия</td>
+<td>Глобальная геометрия</td>
+<td>Локальная структура</td>
+<td>Локальная структура</td>
+</tr>
+<tr class="odd">
+<td>Визуализация</td>
+<td>Да</td>
+<td>Да</td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+<tr class="even">
+<td>Предобработка для ML</td>
+<td>Часто</td>
+<td>Иногда</td>
+<td>Редко</td>
+<td>Возможно</td>
+</tr>
+</tbody>
+</table>
+<p class="lesson-caption">Метод выбираем по тому, какие свойства исходных данных важны для нашей задачи.</p></div></div>
+<footer>Представление выбирают под задачу.</footer>
 </section>
 <section id="s910" class="slide level2 slide910 wide nonlinear-story-slide">
 <h2>Один датасет — разные представления</h2>
@@ -459,43 +556,67 @@ y_pred = model.predict(X_test)</code></pre></div></div><div class="digits-split"
 <div class="composition"><div class="copy"><p>Разные методы понижения размерности сохраняют разные свойства исходных данных.<br>Одинаковые 1797 цифр и 64 признака; метки классов не участвуют в построении карт.</p></div><div class="visual"><div class="scene story-lab" data-story="910"><canvas width="1450" height="560" aria-label="Один датасет — разные карты"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
 <footer>Все 1797 Digits, яркость / 16, без стандартизации признаков. PCA: full; Isomap: 12 соседей; t-SNE: perplexity=30; UMAP: 15 соседей, min_dist=0,1. Seed=42.<br>В каждой панели одинаковый масштаб по x и y; между методами шкалы различны. Сохранение 10 соседей — частная проверка, не общая оценка качества.</footer>
 </section>
-<section id="s911" class="slide level2 slide911 wide nonlinear-story-slide">
-<h2>Что мы хотим сохранить?</h2>
-<div class="part">Часть IV. Нелинейные методы понижения размерности</div>
-<div class="composition"><div class="copy"><p>У разных методов разные цели. Сначала выбираем, какую информацию важно сохранить.</p></div><div class="visual"><div class="story-tabs"><div class="lab-controls"><button data-tab="table">Сравнение методов</button><button data-tab="atlas">Вернуться к атласу</button></div><div data-panel="table">
-<table class="story-methods caption-top">
+<section id="s930" class="slide level2 slide930 neighbor-lesson-slide wide">
+<h2>t-SNE: от расстояний к сходству</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><p>Вместо расстояния рассматриваем степень сходства объектов.</p><p>Близкие объекты имеют высокое сходство, далёкие — низкое.</p></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="930"><canvas width="1450" height="460" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output><p class="lesson-caption">Важнее правильно разместить ближайших соседей, чем сохранить расстояния до далёких объектов.</p></div></div></div>
+<footer>25 точек, seed=42. Показаны условные вероятности t-SNE для выделенной точки, perplexity=6. Наведите на другую точку.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">scikit-learn · t-SNE</a></footer>
+</section>
+<section id="s931" class="slide level2 slide931 neighbor-lesson-slide wide">
+<h2>Близость зависит от окружения</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><p>В плотном облаке соседи близко, в разреженном могут быть далеко.</p><p>t-SNE определяет сходство с учётом локальной плотности данных.</p></div><div class="visual"><div class="scene neighbor-lesson" data-lesson="931"><canvas width="1450" height="490" aria-label="Интерактивная демонстрация соседства и понижения размерности"></canvas><div class="lab-controls"></div><output aria-live="polite"></output><p class="lesson-caption">Для каждой точки используется собственный масштаб окрестности.</p></div></div></div>
+<footer>Две группы по 25 точек, один шаблон с масштабами 0,3 и 1,5. Условные вероятности вычислены по всем 50 точкам, perplexity=12.<br>Горизонтальные шкалы графиков одинаковы. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">scikit-learn · t-SNE</a></footer>
+</section>
+<section id="s908" class="slide level2 slide908 wide nonlinear-story-slide">
+<h2>t-SNE: выбираем масштаб соседства</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><p>Perplexity определяет масштаб окружения: малое значение — внимание к ближайшим соседям, большое — к более широкому окружению.</p></div><div class="visual"><div class="scene story-lab" data-story="908"><canvas width="1450" height="510" aria-label="Красивая карта — не обязательно точная карта"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<footer>Digits: яркость / 16; perplexity = 5, 30, 100; init=PCA, learning_rate=auto, 1000 итераций, seed=42. Меняется только perplexity.</footer>
+</section>
+<section id="s934" class="slide level2 slide934 neighbor-lesson-slide">
+<h2>Isomap и t-SNE в scikit-learn</h2>
+<div class="part">Приложение · Нелинейные представления</div>
+<div class="composition"><div class="copy"><pre class="python-example"><code>from sklearn.manifold import Isomap, TSNE
+
+X_isomap = Isomap(
+    n_components=2,
+    n_neighbors=15
+).fit_transform(X)
+
+X_tsne = TSNE(
+    n_components=2,
+    perplexity=30,
+    random_state=42
+).fit_transform(X)</code></pre></div><div class="visual">
+<table class="lesson-api-table caption-top">
 <thead>
 <tr class="header">
-<th data-quarto-table-cell-role="th">Метод</th>
-<th data-quarto-table-cell-role="th">Что сохраняет / оптимизирует</th>
-<th data-quarto-table-cell-role="th">Для чего</th>
+<th data-quarto-table-cell-role="th">Параметр</th>
+<th data-quarto-table-cell-role="th">Назначение</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>PCA</td>
-<td>Разброс проекций / ошибку восстановления</td>
-<td>Сжатие, подготовка признаков, удаление шума</td>
+<td><code>n_components</code></td>
+<td>Размерность нового пространства</td>
 </tr>
 <tr class="even">
-<td>Isomap</td>
-<td>Расстояния вдоль поверхности</td>
-<td>Разворачивание искривлённой структуры</td>
+<td><code>n_neighbors</code></td>
+<td>Количество соседей в графе Isomap</td>
 </tr>
 <tr class="odd">
-<td>t-SNE</td>
-<td>Локальные сходства объектов</td>
-<td>Исследование и визуализация</td>
+<td><code>perplexity</code></td>
+<td>Масштаб окрестности в t-SNE</td>
 </tr>
 <tr class="even">
-<td>UMAP</td>
-<td>Взвешенные отношения соседства</td>
-<td>Карты и новые представления</td>
+<td><code>random_state</code></td>
+<td>Воспроизводимость t-SNE</td>
 </tr>
 </tbody>
 </table>
-<p class="story-takeaway">Снижение размерности — выбор того,<br>какую информацию мы хотим сохранить.</p></div><div data-panel="atlas" hidden=""><div class="story-atlas"><figure><img src="assets/mouse-forebrain-umap.png" alt="Та же UMAP-карта клеток переднего мозга мыши, что в начале лекции"></figure><div><h3>Откуда взялись координаты?</h3><p>Тысячи уровней экспрессии генов → 2 координаты UMAP.</p><p>UMAP определяет расположение точек.</p><p>Цвета — аннотации групп, найденных отдельно с помощью Leiden.</p><p>Близость на карте проверяем в исходных данных.</p><p><strong>Лучшей карты для всех задач нет.</strong></p></div></div></div></div></div></div>
-<footer>Представление выбирают под задачу. <a href="https://bensimonslab.github.io/mouse-forebrain-atlas/figure1.html#cluster-annotation">Ben Simons Lab · Mouse forebrain atlas, Figure 1</a></footer>
+</div></div>
+<footer>X: строки — объекты, столбцы — признаки. Оба результата содержат по две координаты на объект.<br><a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html">scikit-learn · t-SNE</a></footer>
 </section>
 <section id="s301" class="slide level2 slide301 wide nonlinear-block">
 <h2>Нелинейные проекции</h2>
@@ -554,7 +675,7 @@ y_pred = model.predict(X_test)</code></pre></div></div><div class="digits-split"
 <section id="s906" class="slide level2 slide906 wide nonlinear-story-slide">
 <h2>Isomap: от расстояний к координатам</h2>
 <div class="part">Приложение · Нелинейные представления</div>
-<div class="composition"><div class="copy"><p>Граф соседей → кратчайшие пути → новые координаты.<br><strong>Isomap старается сохранить внутреннюю геометрию данных.</strong> Для размещения точек используется классическое многомерное шкалирование — MDS.</p></div><div class="visual"><div class="scene story-lab" data-story="906"><canvas width="1450" height="510" aria-label="Isomap: от расстояний к координатам"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
+<div class="composition"><div class="copy"><p>Граф соседей → кратчайшие пути → новые координаты.<br><strong>Isomap старается сохранить внутреннюю геометрию данных.</strong></p></div><div class="visual"><div class="scene story-lab" data-story="906"><canvas width="1450" height="510" aria-label="Isomap: от расстояний к координатам"></canvas><div class="lab-controls"></div><output aria-live="polite"></output></div></div></div>
 <footer>Те же 650 точек, seed=42; k = 2, 8, 50. Несвязные компоненты не соединяем искусственно. Все состояния вычислены заранее. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.Isomap.html">scikit-learn · Isomap</a></footer>
 </section>
 <section id="s39" class="slide level2 slide39 wide">
@@ -813,6 +934,7 @@ Z_val = svd.transform(X_val)</code></pre><p class="code-shapes">X_train: n_train
     <script src="pca-math-data.js"></script>
     <script src="pca-math.js"></script>
     <script src="pca-variants.js"></script>
+    <script src="covariance-rotation.js"></script>
     <script src="spread-block.js"></script>
     <script src="digits-lab-data.js"></script>
     <script src="digits-lab.js"></script>
@@ -824,6 +946,8 @@ Z_val = svd.transform(X_val)</code></pre><p class="code-shapes">X_train: n_train
     <script src="nonlinear-story.js"></script>
     <script src="manifold-data.js"></script>
     <script src="manifold.js"></script>
+    <script src="neighbor-lesson-data.js"></script>
+    <script src="neighbor-lesson.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

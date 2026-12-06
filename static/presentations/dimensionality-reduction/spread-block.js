@@ -23,15 +23,15 @@ function spatial(root,c){
  const state={step:0,progress:0,animating:false};root.state=state;
  function render(){clear(c);const points=source.map(p=>p.map((v,j)=>v-state.progress*original.mean[j])),s=stats(points),to=view(3,420,245,65),m=s.mean,p=points[selected];
   for(let j=0;j<3;j++){const a=[0,0,0],b=[0,0,0];a[j]=-3.5;b[j]=3.5;line(c,to(a),to(b),axisColors[j],1.5);text(c,['x','y','z'][j],...to(b.map(v=>v*1.07)),24,axisColors[j]);}
-  cloud(c,points,to);point(c,to(m),orange,7);text(c,'μ',to(m)[0]-18,to(m)[1]+20,25,orange);
+  cloud(c,points,to);point(c,to(m),orange,7);text(c,'x̄',to(m)[0]-18,to(m)[1]+20,25,orange);
   if(state.step>=2){point(c,to(p),teal,7);line(c,to(m),to(p),ink,2.7);text(c,'xᵢ',to(p)[0]+16,to(p)[1]-12,25,ink);let prev=[...m];for(let j=0;j<3;j++){let next=[...prev];next[j]=p[j];line(c,to(prev),to(next),axisColors[j],2.7,[5,3]);const middle=to(prev.map((v,k)=>(v+next[k])/2));text(c,['Δx','Δy','Δz'][j],middle[0]+(j?18:0),middle[1]+(j?0:18),21,axisColors[j]);prev=next;}}
   const panel=root.querySelector('.spread-spatial-explanation');panel.replaceChildren();const para=(text,cls='')=>{let e=document.createElement('p');e.className=cls;e.textContent=text;panel.append(e);return e;},eq=tex=>{let e=document.createElement('div');e.className='formula';panel.append(e);math(e,tex);};
-  para('Центр μ = ('+s.mean.map(v=>fmt(v,2)).join('; ')+')');
-  if(state.step>=1){s.variances.forEach((v,j)=>{para(`Var(${['x','y','z'][j]}) = ${fmt(v,3)}`).style.color=axisColors[j];});}
-  if(state.step>=2){para('Общий разброс — средний квадрат расстояния до центра.');eq(String.raw`D=\frac1n\sum_i\|\mathbf x_i-\boldsymbol\mu\|^2`);}
-  if(state.step>=3){eq(String.raw`D=\operatorname{Var}(x)+\operatorname{Var}(y)+\operatorname{Var}(z)`);para('D = '+fmt(s.spread,3),'spread-spatial-total');para('Общий разброс — сумма дисперсий по всем координатам.','spread-spatial-conclusion');}
+  para('Выборочное среднее x̄ = ('+s.mean.map(v=>fmt(v,2)).join('; ')+')');
+  if(state.step>=1){s.variances.forEach((v,j)=>{para(`Varₙ(${['x','y','z'][j]}) = ${fmt(v,3)}`).style.color=axisColors[j];});}
+  if(state.step>=2){para('Общий разброс (total variance) — средний квадрат расстояния до центра.');eq(String.raw`D=\frac1n\sum_{i=1}^{n}\|\mathbf x_i-\bar{\mathbf x}\|_2^2`);}
+  if(state.step>=3){eq(String.raw`D=\operatorname{Var}_n(x)+\operatorname{Var}_n(y)+\operatorname{Var}_n(z)`);para('D = '+fmt(s.spread,3),'spread-spatial-total');para('Общий разброс — сумма дисперсий по всем координатам.','spread-spatial-conclusion');}
   const next=root.querySelector('[data-next]');next.textContent=['Дисперсии координат','Расстояние до центра','Теорема Пифагора','Сумма дисперсий'][state.step];next.disabled=state.step===3;root.querySelector('[data-center]').disabled=state.animating||state.progress===1;
-  root.querySelector('.spread-center-status').textContent=state.progress===1?'После центрирования μ = (0; 0; 0). Дисперсии и D прежние.':state.animating?'Вычитаем среднее из каждой точки…':'Один и тот же набор точек на всех шагах.';
+  root.querySelector('.spread-center-status').textContent=state.progress===1?'После центрирования x̄ᶜ = (0; 0; 0). Дисперсии и D прежние.':state.animating?'Вычитаем среднее из каждой точки…':'Один и тот же набор точек на всех шагах.';
   root.result={...s,points,source,progress:state.progress,step:state.step,selected,delta:p.map((v,j)=>v-m[j])};
  }
  function animate(){if(state.animating||state.progress===1)return;const start=performance.now(),from=state.progress;state.animating=true;function frame(now){const t=Math.min(1,(now-start)/900);state.progress=from+(1-from)*t*t*(3-2*t);state.animating=t<1;render();if(state.animating)requestAnimationFrame(frame);}requestAnimationFrame(frame);}

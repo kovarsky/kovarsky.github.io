@@ -59,7 +59,7 @@ for(const root of document.querySelectorAll('[data-digits-lab]')){
  txt(c,'=',1047,148,32,teal,'center');const result=restore(state.label,5,state.coeff);raster(c,result,1090,65,144);raster(c,D.images[D.selected_indices[state.label]],1280,65,144);txt(c,'Восстановление',1162,245,21,ink,'center');txt(c,'Оригинал',1352,245,21,ink,'center');root.result={coefficients:[...state.coeff],reconstructed:result,label:state.label};}
  function reconstruction(){clean(c);const ks=[null,1,2,5,10,20,40,64,state.k];ks.forEach((k,j)=>{let x=30+j*105;txt(c,k===null?'Оригинал':j===8?`k = ${k}`:''+k,x+26,25,20,j===8?orange:ink,'center');if(k!==null)txt(c,pct(D.cumulative[k],1),x+26,50,17,muted,'center');for(let label=0;label<10;label++)raster(c,k===null?D.images[D.selected_indices[label]]:restore(label,k),x,65+label*49,43);});
  chart(c,D.cumulative,1035,100,370,270,'Сохранённая дисперсия',state.k);txt(c,'Количество компонент k',1220,420,22,muted,'center');txt(c,`k = ${state.k}: ${pct(D.cumulative[state.k])}`,1220,485,26,teal,'center');
- root.querySelector('.lab-controls output').textContent=state.k;root.querySelector('.digits-stat').textContent=`Ошибка восстановления на test: ${num(D.reconstruction_error[state.k])} · сохранено ${pct(D.cumulative[state.k])} дисперсии`;
+ root.querySelector('.lab-controls output').textContent=state.k;root.querySelector('.digits-stat').textContent=`MSE на пиксель (test): ${num(D.reconstruction_error[state.k])} · сохранено ${pct(D.cumulative[state.k])} дисперсии`;
  root.result={k:state.k,error:D.reconstruction_error[state.k],variance:D.cumulative[state.k],reconstructed:restore(3,state.k)};}
  let points=[];
  function scatter(){clean(c);const a=state.x,b=state.y,xs=D.coordinates.map(p=>p[a]),ys=D.coordinates.map(p=>p[b]);let lowX=Math.min(...xs)-3,highX=Math.max(...xs)+3,lowY=Math.min(...ys)-3,highY=Math.max(...ys)+3,scale=Math.min(980/(highX-lowX),365/(highY-lowY));let centerX=(lowX+highX)/2,centerY=(lowY+highY)/2;const px=v=>570+(v-centerX)*scale,py=v=>220-(v-centerY)*scale;
@@ -86,7 +86,7 @@ for(const root of document.querySelectorAll('[data-digits-lab]')){
  root.querySelector('[data-action=classes]').onclick=e=>{state.colored=!state.colored;e.target.textContent=state.colored?'Скрыть классы':'Показать классы';legend.querySelectorAll('button').forEach(b=>b.disabled=!state.colored);draw();};
  canvas.addEventListener('pointermove',e=>{const [x,y]=location(e,canvas);let closest=null,distance=100;points.forEach(p=>{let d=(x-p.x)**2+(y-p.y)**2;if(d<distance){distance=d;closest=p;}});state.hover=closest?.i??-1;draw();});
  }
- if(mode==='results'){const a=D.baseline_accuracy,b=D.results[19].accuracy;root.closest('section').querySelector('.digits-headline').innerHTML=`<strong>64 пикселя — ${pct(a)}</strong><strong>20 компонент — ${pct(b)}</strong><span>В 3,2 раза меньше признаков · разница ${num((a-b)*100)} п. п.</span>`;}
+ if(mode==='results'){const five=D.results[4];root.querySelector('.digits-five-components').textContent=`5 компонент: ${pct(five.explained_variance)} дисперсии и ${pct(five.accuracy)} Accuracy.`;const a=D.baseline_accuracy,b=D.results[19].accuracy;root.closest('section').querySelector('.digits-headline').innerHTML=`<strong>64 пикселя — ${pct(a)}</strong><strong>20 компонент — ${pct(b)}</strong><span>В 3,2 раза меньше признаков · разница ${num((a-b)*100)} п. п.</span>`;}
  draw();root.dataset.ready='true';
 }
 })();

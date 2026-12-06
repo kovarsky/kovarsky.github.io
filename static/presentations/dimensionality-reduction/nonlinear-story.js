@@ -13,19 +13,20 @@ function path(c,ps,col,w=2){for(let i=1;i<ps.length;i++)line(c,ps[i-1],ps[i],col
 const assets={};for(const [key,url] of Object.entries({...Object.fromEntries(W.states.map(s=>['heat'+s.k,s.heatmap]))})){const im=new Image();im.src=url;assets[key]=im;im.onload=()=>document.querySelectorAll('.story-lab').forEach(r=>r.render?.());}
 const shared={target:W.pair[1]},arcLength=t=>.5*(t*Math.sqrt(1+t*t)+Math.asinh(t));
 function invArc(s){let t=Math.sqrt(2*s);for(let i=0;i<8;i++)t-=(arcLength(t)-s)/Math.sqrt(1+t*t);return t;}
-function geo(a,b){const u=W.internal[a],v=W.internal[b];return Array.from({length:121},(_,i)=>{const f=i/120,t=invArc(u[0]*(1-f)+v[0]*f);return[t*Math.cos(t),u[1]*(1-f)+v[1]*f,t*Math.sin(t)];});}
+function geo(a,b,data=W){const u=data.internal[a],v=data.internal[b];return Array.from({length:121},(_,i)=>{const f=i/120,t=invArc(u[0]*(1-f)+v[0]*f+(data.arc_origin||0));return[t*Math.cos(t),u[1]*(1-f)+v[1]*f,t*Math.sin(t)];});}
 const distance=(a,b)=>Math.hypot(...a.map((v,j)=>v-b[j]));
 function swiss(c,box,state,options={}){
+ const W=options.data||D.swiss,color=i=>W.colors?W.colors[i]:`hsl(${255-235*(W.t[i]-1.5*Math.PI)/(3*Math.PI)} 65% 45%)`;
  const center=options.center||[0,10.5,0],yaw=state.yaw??-.65,pitch=state.pitch??.45,k=options.scale??Math.min(box[2]/32,box[3]/32),co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const project=p=>{const [x,y,z]=p.map((v,j)=>v-center[j]),xx=co*x+si*z,zz=-si*x+co*z;return[box[0]+box[2]/2+xx*k,box[1]+box[3]/2-(cp*y-sp*zz)*k,sp*y+cp*zz];};
- if(options.surface){for(let h=0;h<=21;h+=3.5)path(c,Array.from({length:141},(_,i)=>{const t=1.5*Math.PI+i/140*3*Math.PI;return project([t*Math.cos(t),h,t*Math.sin(t)]);}),'#c4d2ce',.8);}
- const ps=(options.points||W.points).map(project),g=W.states[state.ki??1],a=W.pair[0],b=shared.target;
+ if(options.surface){for(let h=0;h<=(W.height||21);h+=(W.height||21)/6)path(c,Array.from({length:141},(_,i)=>{const t=1.5*Math.PI+i/140*3*Math.PI;return project([t*Math.cos(t),h,t*Math.sin(t)]);}),'#c4d2ce',.8);}
+ const ps=(options.points||W.points).map(project),g=W.states[state.ki??1],a=W.pair[0],b=options.target??shared.target;
  if(options.plane){const {u,v,mean,projected}=options.plane,corner=(a,b)=>mean.map((x,j)=>x+a*u[j]+b*v[j]),corners=[corner(-14,-13),corner(14,-13),corner(14,13),corner(-14,13)].map(project);c.beginPath();corners.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fillStyle='#087e8814';c.fill();path(c,[...corners,corners[0]],'#087e8877',1.5);for(let i=0;i<ps.length;i+=13){line(c,ps[i],project(projected[i]),'#52677155',1);point(c,project(projected[i]),color(i),2);}}
  if(options.edges)g.edges.forEach(([i,j])=>line(c,ps[i],ps[j],Math.abs(W.t[i]-W.t[j])>Math.PI?'#c4603928':'#52677120',.7));
  if(options.local)W.points.map((p,i)=>({i,d:distance(p,W.points[a])})).filter(p=>p.i!==a).sort((a,b)=>a.d-b.d).slice(0,g.k).forEach(({i})=>line(c,ps[a],ps[i],C.orange,2));
  ps.map((p,i)=>({p,i})).sort((a,b)=>a.p[2]-b.p[2]).forEach(({p,i})=>point(c,p,color(i),options.small?2:3));
  if(options.direct)line(c,ps[a],ps[b],C.orange,3);
- if(options.geo)path(c,geo(a,b).map(project),C.teal,4);
+ if(options.geo)path(c,geo(a,b,W).map(project),C.teal,4);
  if(options.route)path(c,g.paths[b].map(i=>ps[i]),'#242c70',4);
  if(options.local){ring(c,ps[a],C.orange,10);text(c,'A',ps[a][0]+17,ps[a][1]-14,23,C.orange);}
  if(options.pair){[a,b].forEach((i,j)=>{ring(c,ps[i],j?C.ink:C.orange,10);text(c,j?'B':'A',ps[i][0]+17,ps[i][1]-14,23,j?C.ink:C.orange);});}
@@ -42,13 +43,13 @@ function diagram(c,ps,box,edges=true){const f=fit(ps,box);if(edges)schematicEdge
 function metro(c,box,schematicMode){const names=Object.keys(D.metro.stations),coords=names.map(n=>[D.metro.stations[n].lon*Math.cos(51.5*Math.PI/180),D.metro.stations[n].lat]),positions={'Warren Street':[0,2],'Oxford Circus':[0,0],'Green Park':[-1,-1],'Victoria':[-1,-3],"Regent's Park":[-2,2],'Piccadilly Circus':[2,0],'Charing Cross':[3,-1],'Embankment':[3,-3]};const ps=schematicMode?names.map(n=>positions[n]):coords,f=fit(ps,box),look=Object.fromEntries(names.map((n,i)=>[n,f(ps[i])]));Object.entries(D.metro.lines).forEach(([name,stations])=>path(c,stations.map(n=>look[n]),name==='victoria'?'#159fcb':'#a66b32',5));names.forEach(n=>{const p=look[n];point(c,p,C.paper,6);ring(c,p,C.ink,n==='Oxford Circus'?8:5);let dx=10,dy=-12;if(n==='Oxford Circus'){dx=-15;dy=20;}if(n==='Green Park'){dx=-10;dy=19;}if(!schematicMode&&n==='Embankment'){dx=10;dy=24;}text(c,n,p[0]+dx,p[1]+dy,18,C.ink,dx<0?'right':'left');});}
 for(const r of document.querySelectorAll('.story-lab')){
  const id=+r.dataset.story,cv=r.querySelector('canvas'),c=cv.getContext('2d'),ctl=r.querySelector('.lab-controls'),out=r.querySelector(':scope > output');
- const s=r.state={mode:id===903?'swiss':id===907?'metro':id===908?'puzzle':'linear',azimuth:0,elevation:0,mix:0,yaw:-.65,pitch:.45,ki:1,step:0,reveal:false,pp:30,nn:15,classes:false,selected:null};let animation=0,hits=[],drag=null,coords=null;
+ const s=r.state={mode:id===903?'swiss':id===907?'similarity':id===908?'digits':'linear',azimuth:0,elevation:0,mix:0,yaw:-.65,pitch:.45,ki:1,step:0,reveal:false,pp:30,nn:15,classes:false,selected:null};let animation=0,hits=[],drag=null,coords=null;
  if(id===901)ctl.innerHTML=buttons([['pca','PCA'],['unroll','Развернуть Swiss roll'],['linear','Проекция']])+'<label>Поворот <input type="range" min="-180" max="180" value="0" data-orientation="azimuth"><output>0°</output></label><label>Наклон <input type="range" min="-90" max="90" value="0" data-orientation="elevation"><output>0°</output></label>';
  if(id===904)ctl.innerHTML=buttons([['near','Рядом на поверхности'],['far','Соседние витки'],['reset','Сброс вида']]);
  if(id===905)ctl.innerHTML=buttons([['prev','← Назад'],['next','Следующий шаг →']])+select('ki',[[0,'2 — мало'],[1,'8 — достаточно'],[2,'50 — много']],'Соседей')+buttons([['reset','Сброс вида']]);
  if(id===906)ctl.innerHTML=buttons([['graph','Граф и расстояния'],['puzzle','Задача: три расстояния'],['answer','Показать треугольник'],['map','Показать Isomap']])+select('ki',[[0,'2 — мало'],[1,'8 — достаточно'],[2,'50 — много']],'Соседей');
- if(id===907)ctl.innerHTML=buttons([['metro','Карта и схема метро'],['similarity','1. Сходства'],['place','2. Размещение'],['adjust','3. Локальное сходство']]);
- if(id===908)ctl.innerHTML=buttons([['puzzle','Головоломка'],['reveal','Показать исходные данные'],['digits','Параметр perplexity']])+select('pp',[[5,'5'],[30,'30'],[100,'100']],'Perplexity');
+ if(id===907)ctl.innerHTML=buttons([['similarity','1. Сходства'],['place','2. Размещение'],['adjust','3. Локальное сходство'],['metro','Аналогия: метро']]);
+ if(id===908)ctl.innerHTML=buttons([['digits','Карта Digits'],['puzzle','Размеры групп'],['reveal','Показать исходные данные']])+select('pp',[[5,'5'],[30,'30'],[100,'100']],'Perplexity');
  if(id===909)ctl.innerHTML=select('nn',[[5,'5'],[15,'15'],[50,'50']],'n_neighbors');
  if(id===910)ctl.innerHTML=buttons([['classes','Показать классы'],['clear','Убрать выделение']]);
  ctl.querySelectorAll('select').forEach(e=>e.value=s[e.dataset.select]);
@@ -101,5 +102,5 @@ for(const r of document.querySelectorAll('.story-lab')){
  cv.onpointerup=e=>{if(drag&&id===904&&distance(mouse(e),drag.origin)<6){const p=mouse(e);let best=18,target=null;coords.ps.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best&&i!==W.pair[0]){best=d;target=i;}});if(target!==null){shared.target=target;document.querySelector('[data-story="905"]')?.render();}}drag=null;render();};cv.onpointercancel=()=>{drag=null;};
  render();
 }
-window.NonlinearStory={data:D,shared,geo,arcLength,invArc};
+window.NonlinearStory={data:D,shared,geo,arcLength,invArc,draw:{C,text,line,point,ring,words,fit,scatter,path,swiss,fmt,distance}};
 })();

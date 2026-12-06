@@ -44,7 +44,7 @@ for(const root of document.querySelectorAll('[data-noise-lab]')){
  const diff=(score-base)*100;txt(c,`Разница ${diff>=0?'+':''}${num(diff)} п. п.`,1195,347,25,diff>=0?teal:orange,'center');
  legend(c,[['Чистые',teal],['С шумом',orange],['Шум без PCA',muted,true]],75,395,255);
  root.querySelector('.lab-controls output').textContent=num(state.sigma,1);
- root.querySelector('.noise-stat').textContent=state.sigma===4?'Меньше признаков. В этом эксперименте — немного выше качество.':`σ = ${num(state.sigma,1)} · 30 вместо 64 признаков · изменение Accuracy: ${diff>=0?'+':''}${num(diff)} п. п.`;
+ root.querySelector('.noise-stat').textContent=state.sigma===4?'30 вместо 64 признаков: влияние PCA на устойчивость зависит от уровня шума и числа компонент.':`σ = ${num(state.sigma,1)} · 30 вместо 64 признаков · изменение Accuracy: ${diff>=0?'+':''}${num(diff)} п. п.`;
  root.result={sigma:state.sigma,clean:D.results.map(r=>r.accuracy),noisy:N.accuracy[index],baseline:base,accuracy30:score};}
  const draw={noise,filter,accuracy}[mode];
  root.querySelector('[data-sigma]')?.addEventListener('input',e=>{state.sigma=+e.target.value;draw();});

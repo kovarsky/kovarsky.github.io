@@ -18,10 +18,48 @@ function view(dim,cx,cy,scale){return p=>[cx+scale*(dim===3?dot(basis[0],p):p[0]
 function axes(c,dim,to,limit=4.5){for(let j=0;j<dim;j++){const a=Array(dim).fill(0),b=[...a];const extent=Array.isArray(limit)?limit[j]:limit;a[j]=-extent;b[j]=extent;line(c,to(a),to(b),'#adbdba',1.3);text(c,['x','y','z'][j],...to(b.map(x=>x*1.07)),19,muted);}text(c,'0',to(Array(dim).fill(0))[0]-9,to(Array(dim).fill(0))[1]+16,17,muted);}
 function cloud(c,points,to){c.globalAlpha=.35;points.forEach(p=>point(c,to(p),teal,1.3));c.globalAlpha=1;}
 function rotation(angle){const a=angle*Math.PI/180,u=[Math.cos(a),Math.sin(a)],v=[-Math.sin(a),Math.cos(a)],projected=D.points.map(p=>[dot(p,u),dot(p,v)]);return {...stats(projected),u,v,points:projected};}
-window.SpreadLab={stats,rotation,initial,centers,clouds};
+function spatial(root,c){
+ const source=initial[2],original=stats(source),selected=D.example,axisColors=[teal,purple,orange];
+ const state={step:0,progress:0,animating:false};root.state=state;
+ function render(){clear(c);const points=source.map(p=>p.map((v,j)=>v-state.progress*original.mean[j])),s=stats(points),to=view(3,420,245,65),m=s.mean,p=points[selected];
+  for(let j=0;j<3;j++){const a=[0,0,0],b=[0,0,0];a[j]=-3.5;b[j]=3.5;line(c,to(a),to(b),axisColors[j],1.5);text(c,['x','y','z'][j],...to(b.map(v=>v*1.07)),24,axisColors[j]);}
+  cloud(c,points,to);point(c,to(m),orange,7);text(c,'μ',to(m)[0]-18,to(m)[1]+20,25,orange);
+  if(state.step>=2){point(c,to(p),teal,7);line(c,to(m),to(p),ink,2.7);text(c,'xᵢ',to(p)[0]+16,to(p)[1]-12,25,ink);let prev=[...m];for(let j=0;j<3;j++){let next=[...prev];next[j]=p[j];line(c,to(prev),to(next),axisColors[j],2.7,[5,3]);const middle=to(prev.map((v,k)=>(v+next[k])/2));text(c,['Δx','Δy','Δz'][j],middle[0]+(j?18:0),middle[1]+(j?0:18),21,axisColors[j]);prev=next;}}
+  const panel=root.querySelector('.spread-spatial-explanation');panel.replaceChildren();const para=(text,cls='')=>{let e=document.createElement('p');e.className=cls;e.textContent=text;panel.append(e);return e;},eq=tex=>{let e=document.createElement('div');e.className='formula';panel.append(e);math(e,tex);};
+  para('Центр μ = ('+s.mean.map(v=>fmt(v,2)).join('; ')+')');
+  if(state.step>=1){s.variances.forEach((v,j)=>{para(`Var(${['x','y','z'][j]}) = ${fmt(v,3)}`).style.color=axisColors[j];});}
+  if(state.step>=2){para('Общий разброс — средний квадрат расстояния до центра.');eq(String.raw`D=\frac1n\sum_i\|\mathbf x_i-\boldsymbol\mu\|^2`);}
+  if(state.step>=3){eq(String.raw`D=\operatorname{Var}(x)+\operatorname{Var}(y)+\operatorname{Var}(z)`);para('D = '+fmt(s.spread,3),'spread-spatial-total');para('Общий разброс — сумма дисперсий по всем координатам.','spread-spatial-conclusion');}
+  const next=root.querySelector('[data-next]');next.textContent=['Дисперсии координат','Расстояние до центра','Теорема Пифагора','Сумма дисперсий'][state.step];next.disabled=state.step===3;root.querySelector('[data-center]').disabled=state.animating||state.progress===1;
+  root.querySelector('.spread-center-status').textContent=state.progress===1?'После центрирования μ = (0; 0; 0). Дисперсии и D прежние.':state.animating?'Вычитаем среднее из каждой точки…':'Один и тот же набор точек на всех шагах.';
+  root.result={...s,points,source,progress:state.progress,step:state.step,selected,delta:p.map((v,j)=>v-m[j])};
+ }
+ function animate(){if(state.animating||state.progress===1)return;const start=performance.now(),from=state.progress;state.animating=true;function frame(now){const t=Math.min(1,(now-start)/900);state.progress=from+(1-from)*t*t*(3-2*t);state.animating=t<1;render();if(state.animating)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
+ root.querySelector('[data-next]').onclick=()=>{state.step=Math.min(3,state.step+1);render();};root.querySelector('[data-center]').onclick=animate;root.querySelector('[data-reset]').onclick=()=>{if(state.animating)return;state.step=0;state.progress=0;render();};render();
+}
+function covarianceExamples(){let seed=42;const uniform=()=>{seed=(1664525*seed+1013904223)>>>0;return(seed+.5)/4294967296;},normal=()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform()),normalize=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length,b=a.map(v=>v-m),scale=Math.sqrt(b.reduce((s,v)=>s+v*v,0)/a.length);return b.map(v=>v/scale);};
+ const x=normalize(Array.from({length:180},normal));let y=normalize(Array.from({length:180},normal));const cross=x.reduce((s,v,i)=>s+v*y[i],0)/x.length;y=normalize(y.map((v,i)=>v-cross*x[i]));
+ return [.85,0,-.85].map(r=>{const points=x.map((v,i)=>[v,r*v+Math.sqrt(1-r*r)*y[i]]),s=stats(points),cov=points.reduce((sum,p)=>sum+(p[0]-s.mean[0])*(p[1]-s.mean[1]),0)/points.length;return {points,...s,cov};});
+}
+const covarianceData=covarianceExamples();
+function covariance(root,c){const state={step:0};root.state=state;
+ function render(){const matrix=state.step===2;root.querySelector('.covariance-clouds').hidden=matrix;root.querySelector('.covariance-matrix').hidden=!matrix;
+  if(!matrix){clear(c);covarianceData.forEach((data,j)=>{const cx=240+j*485,to=view(2,cx,138,33);for(let i=-3;i<=3;i++){line(c,to([i,-3]),to([i,3]),grid);line(c,to([-3,i]),to([3,i]),grid);}line(c,to([-3.4,0]),to([3.4,0]),teal,1.8);line(c,to([0,-3.4]),to([0,3.4]),purple,1.8);text(c,'x',...to([3.7,0]),20,teal);text(c,'y',...to([.4,2.5]),20,purple);c.globalAlpha=.6;data.points.forEach(p=>point(c,to(p),ink,2.2));c.globalAlpha=1;
+   text(c,'μ = ('+data.mean.map(v=>fmt(v)).join('; ')+') · Var(x) = '+fmt(data.variances[0])+' · Var(y) = '+fmt(data.variances[1]),cx,268,20,muted);if(state.step===1)text(c,'Cov(x, y) = '+fmt(data.cov,2),cx,25,24,[teal,muted,orange][j]);});
+   const pane=root.querySelector('.covariance-definition');pane.replaceChildren();if(state.step===1){const p=document.createElement('p');p.textContent='Ковариация характеризует совместную изменчивость двух признаков.';pane.append(p);const eq=document.createElement('div');pane.append(eq);math(eq,String.raw`\operatorname{Cov}(x,y)=\frac1n\sum_i(x_i-\bar x)(y_i-\bar y)`);const signs=document.createElement('div');signs.className='covariance-signs';['Положительная: отклонения чаще одного знака.','Около нуля: нет выраженной линейной совместной изменчивости.','Отрицательная: отклонения чаще разных знаков.'].forEach(t=>{let p=document.createElement('p');p.textContent=t;signs.append(p);});pane.append(signs);}}
+  if(matrix){const axes=['x','y','z'],colors=[teal,purple,orange],cell=(i,j,numeric=false)=>String.raw`\color{${i===j?colors[i]:muted}}{${numeric?fmt(D.spatial.covariance[i][j],3).replace(',','{,}'):i===j?`\\operatorname{Var}(${axes[i]})`:`\\operatorname{Cov}(${axes[i]},${axes[j]})`}}`;
+   for(const [selector,numeric] of [['.covariance-symbolic',false],['.covariance-numeric',true]]){const el=root.querySelector(selector);el.replaceChildren();const heading=document.createElement('p');heading.textContent=numeric?'Матрица того же 3D-облака рыбы':'От двух признаков к трём';el.append(heading);const eq=document.createElement('div');el.append(eq);math(eq,String.raw`C=\begin{pmatrix}${axes.map((_,i)=>axes.map((_,j)=>cell(i,j,numeric)).join('&')).join('\\\\')}\end{pmatrix}`);const caption=document.createElement('p');caption.textContent=numeric?'Все значения рассчитаны по 3000 точкам.':'На диагонали — дисперсии; вне диагонали — попарные ковариации.';el.append(caption);}}
+  root.querySelector('.covariance-conclusion').textContent=matrix?'Ковариационная матрица описывает разброс данных и линейные связи между координатами.':state.step===1?'Нулевая ковариация не означает независимость признаков.':'Одних дисперсий недостаточно, чтобы описать форму облака.';
+  const next=root.querySelector('[data-next]');next.disabled=matrix;next.textContent=['Показать ковариацию','Ковариационная матрица','Матрица показана'][state.step];root.result={step:state.step,examples:covarianceData,fishCovariance:D.spatial.covariance};
+ }
+ root.querySelector('[data-next]').onclick=()=>{state.step=Math.min(2,state.step+1);render();};root.querySelector('[data-reset]').onclick=()=>{state.step=0;render();};render();
+}
+window.SpreadLab={stats,rotation,initial,centers,clouds,covarianceData};
 for(const root of document.querySelectorAll('[data-spread]')){
  const mode=root.dataset.spread,canvas=root.querySelector('canvas'),c=canvas.getContext('2d');
- if(mode==='mean'){
+ if(mode==='spatial'){spatial(root,c);
+ }else if(mode==='covariance'){covariance(root,c);
+ }else if(mode==='mean'){
   const state={progress:0,animating:false};root.state=state;
   function render(){clear(c);const current=initial.map((points,i)=>points.map(p=>p.map((v,j)=>v-state.progress*centers[i][j]))),means=current.map(mean);
    current.forEach((points,j)=>{const dim=j+1,cx=235+j*490,to=view(dim,cx,dim===1?153:165,34);text(c,`${dim}D`,cx-150,25,27,teal);axes(c,dim,to,dim===1?4.5:dim===2?[5,3.3]:[4,3.3,4]);if(dim===1){for(let i=-4;i<=4;i++){line(c,to([i]).map((v,k)=>v+(k===1?-5:0)),to([i]).map((v,k)=>v+(k===1?5:0)),muted);if(i!==0)text(c,''+i,to([i])[0],183,17,muted);}points.forEach(p=>point(c,to(p),teal,5));}else cloud(c,points,to);
@@ -42,7 +80,7 @@ for(const root of document.querySelectorAll('[data-spread]')){
     const a=[x<0?left:left+side,y+12],b=[x<0?left+side:left,y+12];line(c,a,b,purple,3);point(c,a,teal,5);point(c,b,orange,5);text(c,`xᵢ = ${fmt(x)}`,cx,178,22);text(c,`|xᵢ − μ| = ${fmt(Math.abs(x))}`,cx,385,20,purple);
    });text(c,state.step===0?'Отрезки — расстояния до среднего':'Площади квадратов — квадраты отклонений',400,422,21,muted);
    const comparisons=[[-2,-1,0,1,2],[-4,-2,0,2,4],[-6,-3,0,3,6]];const computed=[];
-   comparisons.forEach((values,j)=>{let cy=78+j*140,to=x=>[1160+x*31,cy];line(c,to(-7),to(7),muted,1.5);for(let x=-6;x<=6;x+=2){line(c,[to(x)[0],cy-5],[to(x)[0],cy+5],muted);text(c,''+x,to(x)[0],cy+24,16,muted);}values.forEach(x=>point(c,to(x),teal,5));point(c,to(0),orange,7);const variance=stats(values.map(x=>[x])).spread;computed.push(variance);text(c,`Var = ${fmt(variance)} · ${['малый','средний','большой'][j]} разброс`,1160,cy+55,24,teal);});
+   comparisons.forEach((values,j)=>{let cy=78+j*140,to=x=>[1160+x*31,cy];line(c,to(-7),to(7),muted,1.5);for(let x=-6;x<=6;x+=2){line(c,[to(x)[0],cy-5],[to(x)[0],cy+5],muted);text(c,''+x,to(x)[0],cy+24,16,muted);}values.forEach(x=>point(c,to(x),teal,5));point(c,to(0),orange,7);const comparison=stats(values.map(x=>[x])),variance=comparison.spread;computed.push(variance);text(c,`μ = ${fmt(comparison.mean[0])} · Var = ${fmt(variance)} · ${['малый','средний','большой'][j]} разброс`,1160,cy+55,24,teal);});
    const f=x=>fmt(x,3).replace(',','{,}');let tex=String.raw`\mu=${f(s.mean[0])},\qquad\sum_i(x_i-\mu)=0`;
    if(state.step===1)tex=String.raw`(x_i-\mu)^2:\quad ${squares.map(f).join(String.raw`,\; `)}`;
    if(state.step===2)tex=String.raw`\operatorname{Var}(x)=\frac{${squares.map(f).join('+')}}{${values.length}}=${f(s.spread)}`;

@@ -38,7 +38,9 @@ jobs:
       - name: Build
         env:
           HUGO_ENV: production
-        run: hugo --minify
+        run: |
+          hugo --minify
+          python3 scripts/update_sitemaps.py public
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

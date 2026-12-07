@@ -6,6 +6,7 @@ defaultContentLanguage: "en"
 defaultContentLanguageInSubdir: true
 
 enableRobotsTXT: true
+enableGitInfo: true
 buildDrafts: false
 buildFuture: false
 buildExpired: false

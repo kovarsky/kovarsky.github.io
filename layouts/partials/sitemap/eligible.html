@@ -1,0 +1,11 @@
+{{- $include := not .Sitemap.Disable -}}
+{{- if .Params.robotsNoIndex -}}
+  {{- $include = false -}}
+{{- end -}}
+{{- if and (in (slice "taxonomy" "term") .Kind) (not .RegularPagesRecursive) -}}
+  {{- $include = false -}}
+{{- end -}}
+{{- if and (eq .Kind "section") (not .Pages) (not .Content) -}}
+  {{- $include = false -}}
+{{- end -}}
+{{- return $include -}}
